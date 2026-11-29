@@ -4,6 +4,8 @@ import { IMAGENS, svgParaUrl } from './imagens.js';
 const LADO_FONTE = 1024; // o desenho é preparado num quadrado deste tamanho
 const GUIA_KEY = 'kidz:puzzle:guia';
 const FOTO_KEY = 'kidz:puzzle:foto';
+// No PC, só "image/*" pode esconder imagens .webp, .avif, .jfif, etc. na janela de escolher ficheiro.
+const ACEITA = 'image/*,.jpg,.jpeg,.jfif,.pjpeg,.png,.gif,.webp,.avif,.bmp,.svg,.heic,.heif,.tif,.tiff';
 
 function ler(chave) {
   try { return localStorage.getItem(chave); } catch { return null; }
@@ -74,7 +76,7 @@ export function mount(root, { sound, celebrate, el }) {
 
   function escolherImagem() {
     parar();
-    const fotoInput = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: () => usarFoto(fotoInput) });
+    const fotoInput = el('input', { type: 'file', accept: ACEITA, hidden: true, onchange: () => usarFoto(fotoInput) });
     const cartoes = IMAGENS.map((im) => {
       const url = svgParaUrl(im.svg());
       return cartaoImagem(url, im.nome, () => {
@@ -98,6 +100,7 @@ export function mount(root, { sound, celebrate, el }) {
     root.replaceChildren(
       el('div', { class: 'setup puzzle-setup' },
         el('h2', { class: 'setup-question' }, 'Escolhe o desenho do puzzle'),
+        el('p', { class: 'message puzzle-erro' }),
         el('div', { class: 'puzzle-picks' }, cartoes),
         fotoInput,
       ),
@@ -119,8 +122,11 @@ export function mount(root, { sound, celebrate, el }) {
     } catch {
       sound.play('oops');
       sound.speak('Não consegui abrir essa foto. Experimenta outra.');
+      const aviso = root.querySelector('.puzzle-erro');
+      if (aviso) aviso.textContent = 'Não consegui abrir essa imagem 😕 Experimenta outra (JPG ou PNG).';
     } finally {
       URL.revokeObjectURL(url);
+      input.value = ''; // deixa escolher a mesma imagem outra vez
     }
   }
 
