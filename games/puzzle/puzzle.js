@@ -76,7 +76,7 @@ export function mount(root, { sound, celebrate, el }) {
 
   function escolherImagem() {
     parar();
-    const fotoInput = el('input', { type: 'file', accept: ACEITA, hidden: true, onchange: () => usarFoto(fotoInput) });
+    const fotoInput = el('input', { type: 'file', accept: ACEITA, hidden: true, onchange: () => { usarFicheiro(fotoInput.files && fotoInput.files[0]); fotoInput.value = ''; } });
     const cartoes = IMAGENS.map((im) => {
       const url = svgParaUrl(im.svg());
       return cartaoImagem(url, im.nome, () => {
@@ -95,7 +95,8 @@ export function mount(root, { sound, celebrate, el }) {
     }
     cartoes.push(el('button', { class: 'puzzle-pick foto', onclick: () => { sound.play('tap'); fotoInput.click(); } },
       el('span', { class: 'puzzle-pick-emoji' }, '📷'),
-      el('span', { class: 'puzzle-pick-name' }, fotoGuardada ? 'Outra foto' : 'Uma foto do iPad')));
+      el('span', { class: 'puzzle-pick-name' }, fotoGuardada ? 'Outra foto' : 'Uma foto do iPad'),
+      el('span', { class: 'puzzle-pick-hint' }, 'ou arrasta uma imagem para aqui')));
 
     root.replaceChildren(
       el('div', { class: 'setup puzzle-setup' },
@@ -105,28 +106,100 @@ export function mount(root, { sound, celebrate, el }) {
         fotoInput,
       ),
     );
+    ouvirLargar();
     sound.speak('Escolhe o desenho do puzzle.');
   }
 
-  async function usarFoto(input) {
-    const file = input.files && input.files[0];
+  /** No computador: arrastar uma imagem para a página ou colá-la (Ctrl+V). */
+  function ouvirLargar() {
+    const ecra = root.querySelector('.puzzle-setup');
+    let dentro = 0;
+    const temFicheiros = (e) => [...(e.dataTransfer?.types || [])].some((t) => t === 'Files' || t === 'text/uri-list');
+    const entrar = (e) => {
+      if (!temFicheiros(e)) return;
+      e.preventDefault();
+      dentro++;
+      ecra.classList.add('dropping');
+    };
+    const sair = () => {
+      dentro = Math.max(dentro - 1, 0);
+      if (!dentro) ecra.classList.remove('dropping');
+    };
+    const sobre = (e) => {
+      if (!temFicheiros(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    };
+    const largar = (e) => {
+      e.preventDefault();
+      dentro = 0;
+      ecra.classList.remove('dropping');
+      const dt = e.dataTransfer;
+      const ficheiro = [...(dt?.files || [])].find((f) => f.type.startsWith('image/') || /\.(jpe?g|jfif|png|gif|webp|avif|bmp|svg|heic|heif|tiff?)$/i.test(f.name)) || dt?.files?.[0];
+      if (ficheiro) return usarFicheiro(ficheiro);
+      // Imagem arrastada de outra página: tenta abri-la pelo endereço.
+      const endereco = (dt?.getData('text/uri-list') || dt?.getData('text/plain') || '').split('\n').find((l) => /^(https?:|data:image)/.test(l.trim()));
+      if (endereco) usarEndereco(endereco.trim());
+    };
+    const colar = (e) => {
+      const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+      if (!item) return;
+      e.preventDefault();
+      usarFicheiro(item.getAsFile());
+    };
+    document.addEventListener('dragenter', entrar);
+    document.addEventListener('dragleave', sair);
+    document.addEventListener('dragover', sobre);
+    document.addEventListener('drop', largar);
+    document.addEventListener('paste', colar);
+    limpezas.push(() => {
+      document.removeEventListener('dragenter', entrar);
+      document.removeEventListener('dragleave', sair);
+      document.removeEventListener('dragover', sobre);
+      document.removeEventListener('drop', largar);
+      document.removeEventListener('paste', colar);
+    });
+  }
+
+  function falhou() {
+    sound.play('oops');
+    sound.speak('Não consegui abrir essa imagem. Experimenta outra.');
+    const aviso = root.querySelector('.puzzle-erro');
+    if (aviso) aviso.textContent = 'Não consegui abrir essa imagem 😕 Experimenta outra, ou guarda-a primeiro no computador.';
+  }
+
+  async function usarEndereco(src) {
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = src;
+      });
+      aceitarImagem(img);
+    } catch {
+      falhou();
+    }
+  }
+
+  function aceitarImagem(img) {
+    // Guarda uma cópia mais pequena para a foto aparecer da próxima vez.
+    const pequena = quadrado(img, 768).toDataURL('image/jpeg', 0.85);
+    if (!guardar(FOTO_KEY, pequena)) guardar(FOTO_KEY, null);
+    escolha = { id: 'foto', nome: 'A minha foto', fala: 'A tua foto', url: pequena };
+    escolherTamanho();
+  }
+
+  async function usarFicheiro(file) {
     if (!file) return;
     const url = URL.createObjectURL(file);
     try {
-      const img = await carregarImagem(url);
-      // Guarda uma cópia mais pequena para a foto aparecer da próxima vez.
-      const pequena = quadrado(img, 768).toDataURL('image/jpeg', 0.85);
-      if (!guardar(FOTO_KEY, pequena)) guardar(FOTO_KEY, null);
-      escolha = { id: 'foto', nome: 'A minha foto', fala: 'A tua foto', url: pequena };
-      escolherTamanho();
+      aceitarImagem(await carregarImagem(url));
     } catch {
-      sound.play('oops');
-      sound.speak('Não consegui abrir essa foto. Experimenta outra.');
-      const aviso = root.querySelector('.puzzle-erro');
-      if (aviso) aviso.textContent = 'Não consegui abrir essa imagem 😕 Experimenta outra (JPG ou PNG).';
+      falhou();
     } finally {
       URL.revokeObjectURL(url);
-      input.value = ''; // deixa escolher a mesma imagem outra vez
     }
   }
 
