@@ -133,6 +133,15 @@ export const GAMES = [
     tag: 'Atenção',
     load: () => import('../games/puzzle/puzzle.js'),
   },
+  {
+    id: 'robo',
+    title: 'O Robô Vai Para Casa',
+    emoji: '🤖🏠',
+    description: 'Junta cartões com setas, voltas e cores para levar o robô a casa. Aprende a programar!',
+    color: '#607d8b',
+    tag: 'Programar',
+    load: () => import('../games/robo/robo.js'),
+  },
 ];
 
 export function findGame(id) {
