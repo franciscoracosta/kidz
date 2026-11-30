@@ -28,6 +28,7 @@ Não há nada para instalar: são só ficheiros HTML, CSS e JavaScript.
 ```bash
 npm start        # abre um servidor em http://localhost:8080
 npm test         # testa as regras dos jogos
+npm run verificar  # abre cada jogo num "iPad" sem ecrã e tira fotografias (precisa de playwright)
 ```
 
 O `npm start` também mostra um endereço para abrir no iPad, se estiver na mesma rede Wi-Fi.
@@ -56,3 +57,5 @@ sw.js                 guarda a app para funcionar offline
 1. Cria `games/meujogo/meujogo.js` com uma função `mount(root, ctx)` que desenha o jogo dentro de `root` e devolve uma função de limpeza. O `ctx` traz `sound`, `celebrate`, `chooseMode`, `scoreboard` e `el` (vê `games/galo/galo.js`).
 2. Acrescenta uma entrada a `js/games.js` com título, emoji, descrição, cor e etiqueta (por exemplo "Estratégia", "Aprender", "Memória").
 3. Acrescenta os ficheiros novos à lista em `sw.js` e sobe a `VERSION`.
+
+O método completo (tipos de jogo, plano antes do código, erros a evitar) está em `.claude/skills/novo-jogo/SKILL.md`, adaptado do [OpenGame](https://github.com/leigest519/OpenGame). Vê `docs/opengame.md`.
