@@ -142,6 +142,15 @@ export const GAMES = [
     tag: 'Programar',
     load: () => import('../games/robo/robo.js'),
   },
+  {
+    id: 'contas',
+    title: 'Contas',
+    emoji: '➕➗',
+    description: 'Aprende a fazer contas de mais, menos, vezes, dividir e percentagens, a contar coisas.',
+    color: '#e53935',
+    tag: 'Matemática',
+    load: () => import('../games/contas/contas.js'),
+  },
 ];
 
 export function findGame(id) {
