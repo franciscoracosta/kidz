@@ -78,6 +78,8 @@ Erros que já apareceram ou são fáceis de cometer neste projeto (acrescenta aq
 - **Temporizador ou voz que continua depois de sair do jogo** → limpar tudo na função devolvida por `mount`.
 - **`speechSynthesis` sem voz pt-PT carregada à primeira** → esperar por `voiceschanged` e cair para qualquer voz `pt`.
 - **Arrastar no iPad faz deslocar a página** → `touch-action: none` na zona de arrastar.
+- **`replaceChildren(..., null)` escreve "null" no ecrã** (só o `el()` ignora `null`) → filtrar antes. Apareceu no jogo Contas.
+- **Emoji recente (ex.: 🍽️) aparece como quadrado** em alguns aparelhos → usar emoji antigos ou desenhar em CSS/SVG.
 - **Imagens da foto do iPad em formatos raros** (.heic, .webp, .avif) → aceitar `image/*` e avisar se não abrir.
 
 ## 6. Entregar
