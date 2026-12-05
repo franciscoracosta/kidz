@@ -151,6 +151,15 @@ export const GAMES = [
     tag: 'Matemática',
     load: () => import('../games/contas/contas.js'),
   },
+  {
+    id: 'labirinto',
+    title: 'Labirinto dos Animais',
+    emoji: '🐰🥕',
+    description: 'Usa as setas para levar o animal pelo labirinto até à comida dele!',
+    color: '#8d6e63',
+    tag: 'Lógica',
+    load: () => import('../games/labirinto/labirinto.js'),
+  },
 ];
 
 export function findGame(id) {
