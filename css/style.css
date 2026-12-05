@@ -1656,3 +1656,99 @@ main {
 .ct-fim .big-btn { flex: 0 0 160px; }
 .ct-seguinte { background: #d7f7e2; }
 .ct-seguinte .big-emoji { font-weight: 900; color: var(--tema); }
+
+/* ---------- Labirinto dos Animais ---------- */
+.maze-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.maze-wrap { min-height: 200px; }
+.maze-board {
+  --cols: 5;
+  --rows: 5;
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--cols) / var(--rows)), 760px);
+  aspect-ratio: var(--cols) / var(--rows);
+  background: #fffaf0;
+  border-radius: 14px;
+  box-shadow: 0 0 0 10px #a5d6a7, var(--shadow);
+  container-type: size;
+  touch-action: none;
+  transition: box-shadow 0.3s;
+}
+.maze-board.solved { box-shadow: 0 0 0 10px var(--win), var(--shadow); }
+.maze-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.maze-walls { fill: none; stroke: #5d4037; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.maze-trail rect { fill: #ffe7b8; }
+.maze-help circle { fill: #ffc107; stroke: #e08600; stroke-width: 0.05; animation: pop-in 0.3s backwards; }
+.maze-token {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: min(calc(100cqw / var(--cols) * 0.78), 120px);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.maze-animal { z-index: 2; transition: left 0.14s ease-out, top 0.14s ease-out; }
+.maze-animal.no-move { transition: none; }
+.maze-animal.bump { animation: maze-bump 0.3s; }
+.maze-animal.happy { animation: maze-happy 0.6s 3; }
+.maze-food { z-index: 1; transition: transform 0.4s, opacity 0.4s; }
+.maze-food.eaten { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+@keyframes maze-bump {
+  0%, 100% { transform: translate(-50%, -50%); }
+  25% { transform: translate(-62%, -50%) rotate(-10deg); }
+  75% { transform: translate(-38%, -50%) rotate(10deg); }
+}
+@keyframes maze-happy {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -70%) scale(1.25); }
+}
+.maze-pad {
+  display: grid;
+  grid-template-columns: repeat(3, var(--seta, 88px));
+  grid-template-rows: repeat(3, var(--seta, 88px));
+  grid-template-areas: ". up ." "left . right" ". down .";
+  gap: 6px;
+  flex: none;
+}
+.maze-arrow {
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--seta, 88px) * 0.45);
+  color: #fff;
+  background: #8d6e63;
+  border-radius: 22px;
+  box-shadow: 0 6px 0 #5d4037;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.06s;
+}
+.maze-arrow.a-up { grid-area: up; }
+.maze-arrow.a-left { grid-area: left; }
+.maze-arrow.a-right { grid-area: right; }
+.maze-arrow.a-down { grid-area: down; }
+.maze-arrow.pressed { transform: translateY(5px); box-shadow: 0 1px 0 #5d4037; background: #a1887f; }
+@media (orientation: landscape) {
+  .labirinto { max-width: 1100px; }
+  .maze-area { flex-direction: row; justify-content: center; align-items: stretch; gap: 28px; }
+  .maze-wrap { flex: 1; }
+  .maze-pad { align-self: center; }
+  .maze-pad { --seta: 104px; }
+}
+@media (orientation: landscape) and (max-height: 620px) {
+  .maze-pad { --seta: 76px; }
+}
+@media (orientation: portrait) {
+  .maze-pad { --seta: 92px; }
+}
+.maze-arrow-icon { width: 62%; height: 62%; fill: #fff; pointer-events: none; }
