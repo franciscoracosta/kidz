@@ -160,6 +160,15 @@ export const GAMES = [
     tag: 'Lógica',
     load: () => import('../games/labirinto/labirinto.js'),
   },
+  {
+    id: 'pedra',
+    title: 'Pedra, Papel ou Tesoura',
+    emoji: '✊✋✌️',
+    description: 'Joga contra o iPad ou com um amigo. Ganha quem chegar a 3!',
+    color: '#6d4c9f',
+    tag: 'A dois',
+    load: () => import('../games/pedra/pedra.js'),
+  },
 ];
 
 export function findGame(id) {
