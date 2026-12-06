@@ -80,6 +80,8 @@ Erros que já apareceram ou são fáceis de cometer neste projeto (acrescenta aq
 - **Arrastar no iPad faz deslocar a página** → `touch-action: none` na zona de arrastar.
 - **`replaceChildren(..., null)` escreve "null" no ecrã** (só o `el()` ignora `null`) → filtrar antes. Apareceu no jogo Contas.
 - **Emoji recente (ex.: 🍽️) aparece como quadrado** em alguns aparelhos → usar emoji antigos ou desenhar em CSS/SVG.
+- **Sombra/guia de uma peça escondida por baixo de outra peça já posta** (janela da torre debaixo da torre) → desenhar as guias numa camada por cima das peças postas e esconder cada guia quando o sítio fica cheio. Apareceu no Monta Outra Vez.
+- **Botão a pulsar (`animation: pulse`) faz o Playwright esperar para sempre por "estável"** → nos testes usar `click({ force: true })`.
 - **Imagens da foto do iPad em formatos raros** (.heic, .webp, .avif) → aceitar `image/*` e avisar se não abrir.
 
 ## 6. Entregar
