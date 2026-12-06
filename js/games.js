@@ -178,6 +178,15 @@ export const GAMES = [
     tag: 'Atenção',
     load: () => import('../games/montar/montar.js'),
   },
+  {
+    id: 'damas',
+    title: 'Damas',
+    emoji: '🔴🔵',
+    description: 'Come as peças do outro e chega ao fim para fazer uma dama! A dois ou contra o iPad.',
+    color: '#a0522d',
+    tag: 'Estratégia',
+    load: () => import('../games/damas/damas.js'),
+  },
 ];
 
 export function findGame(id) {

@@ -1930,3 +1930,74 @@ main {
   transition: opacity 0.3s;
 }
 .montar-realce.show { opacity: 1; }
+
+/* ---------- Damas ---------- */
+.big-btn.damas-medio { background: #fff3b8; }
+.damas-lado { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.damas-contagem { display: flex; gap: 22px; justify-content: center; margin: 0; font-size: 22px; font-weight: 800; }
+.damas-conta { display: inline-flex; align-items: center; gap: 6px; }
+.damas-conta .damas-peca { width: 30px; height: 30px; }
+.player-token .damas-peca { width: 30px; height: 30px; display: inline-block; vertical-align: middle; }
+.damas-play .actions .pill-btn { padding: 12px 20px; }
+.damas-play .pill-btn:disabled { opacity: 0.45; }
+.damas-tabuleiro {
+  width: min(100cqw, 100cqh, 820px);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  padding: 2.2%;
+  background: #8d5a3b;
+  border-radius: var(--radius);
+  box-shadow: 0 8px 0 #5e3a24;
+}
+.damas-casa { padding: 0; display: grid; place-items: center; position: relative; }
+.damas-casa.clara { background: #ffe9c4; cursor: default; }
+.damas-casa.escura { background: #b9805a; }
+.damas-casa:nth-child(1) { border-top-left-radius: 10px; }
+.damas-casa:nth-child(8) { border-top-right-radius: 10px; }
+.damas-casa:nth-child(57) { border-bottom-left-radius: 10px; }
+.damas-casa:nth-child(64) { border-bottom-right-radius: 10px; }
+.damas-casa.ultima { background: #c99a6f; }
+.damas-peca {
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(16px, 4.2cqmin, 40px);
+  line-height: 1;
+  animation: pop-in 0.2s;
+  transition: transform 0.15s, opacity 0.3s;
+}
+.damas-peca.p1 { background: radial-gradient(circle at 35% 30%, #ffb1bc, var(--p1) 55%, #c93049); box-shadow: 0 4px 0 #9e2236, inset 0 0 0 4px rgba(255, 255, 255, 0.25); }
+.damas-peca.p2 { background: radial-gradient(circle at 35% 30%, #b9e2ff, var(--p2) 55%, #1f74b8); box-shadow: 0 4px 0 #17588c, inset 0 0 0 4px rgba(255, 255, 255, 0.25); }
+.damas-casa.pode .damas-peca { animation: damas-brilha 1.2s infinite; }
+@keyframes damas-brilha {
+  0%, 100% { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 0 0 0 rgba(255, 238, 120, 0.9); }
+  50% { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 0 0 7px rgba(255, 238, 120, 0.9); }
+}
+.damas-casa.sel .damas-peca { transform: scale(1.12) translateY(-4px); box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3), 0 0 0 6px #ffee78; }
+.damas-casa.destino::after {
+  content: '';
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  background: var(--win);
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.7);
+  animation: pulse 1s infinite;
+}
+.damas-casa.destino.come::after { background: #ffb03a; }
+.damas-casa.vitima .damas-peca { outline: 5px dashed #ffb03a; outline-offset: 2px; }
+.damas-casa.ajuda { box-shadow: inset 0 0 0 5px #ffee78; }
+.damas-casa.a-sair .damas-peca { opacity: 0.25; transform: scale(0.7); }
+.damas-tabuleiro.fim .damas-casa { cursor: default; }
+
+@media (orientation: landscape) and (min-width: 900px) {
+  .damas-play { flex-direction: row-reverse; max-width: 1200px; align-items: stretch; }
+  .damas-play .board-wrap { flex: 1 1 auto; }
+  .damas-lado { flex: 0 0 300px; justify-content: center; }
+  .damas-lado .scoreboard { flex-direction: column; }
+  .damas-lado .player { flex: none; width: 100%; }
+  .damas-lado .actions { flex-direction: column; width: 100%; }
+}
