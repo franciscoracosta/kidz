@@ -1859,3 +1859,74 @@ main {
   .rps-botoes { gap: 8px; }
   .rps-btn-nome { font-size: 15px; }
 }
+
+/* ---------- Monta Outra Vez ---------- */
+.montar-setup { max-width: 1060px; }
+.montar-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+  padding-bottom: 12px;
+}
+.montar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 10px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.1s;
+}
+.montar-card:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(59, 42, 85, 0.15); }
+.montar-card img { width: 100%; aspect-ratio: 1; display: block; }
+.montar-card-nome { font-size: 19px; font-weight: 800; }
+.montar-card-info { font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+.montar-card.feito { background: #fff8d6; }
+.montar-card.proximo { box-shadow: 0 0 0 5px #c0ca33, var(--shadow); animation: pulse 1.4s infinite; }
+.play.montar { max-width: 1240px; }
+.montar-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.montar-objeto, .montar-guias, .montar-peca, .montar-realce {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.montar-objeto { background: #fff; border-radius: 22px; box-shadow: var(--shadow); z-index: 1; transition: box-shadow 0.4s; }
+.montar-guias { z-index: 50; }
+.montar-objeto svg, .montar-guias svg, .montar-peca svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.montar-objeto.ganhou { box-shadow: 0 0 0 8px var(--win), var(--shadow); }
+.montar-guia.contorno * { fill: #f3eefa; stroke: #a99cc4; stroke-width: 3; stroke-dasharray: 8 6; opacity: 1; }
+.montar-guia.contorno text { fill: #cfc5e0; stroke: none; }
+.montar-guia.sombra * { fill: #ddd6ea; stroke: #ddd6ea; stroke-dasharray: none; opacity: 1; }
+.montar-guia.clara { opacity: 0.35; }
+.montar-guia.clara * { fill: #ddd6ea; stroke: #ddd6ea; }
+.montar-peca { will-change: transform; }
+.montar-peca.dragging { filter: drop-shadow(0 10px 8px rgba(59, 42, 85, 0.35)); }
+.montar-peca.encaixa, .montar-peca.volta { transition: transform 0.3s ease-out; }
+.montar-peca.cai { transition: transform 0.9s cubic-bezier(0.3, 1.35, 0.55, 1); }
+.montar-objeto.treme, .montar-peca.treme { animation: montar-treme 0.6s; }
+@keyframes montar-treme {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -8px 2px; }
+  40% { translate: 8px -2px; }
+  60% { translate: -6px 0; }
+  80% { translate: 6px 2px; }
+}
+.montar-realce {
+  z-index: 500;
+  border: 6px dashed var(--win);
+  border-radius: 18px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.montar-realce.show { opacity: 1; }

@@ -169,6 +169,15 @@ export const GAMES = [
     tag: 'A dois',
     load: () => import('../games/pedra/pedra.js'),
   },
+  {
+    id: 'montar',
+    title: 'Monta Outra Vez',
+    emoji: '🏠🔨',
+    description: 'A casa, o relógio e o robô desfazem-se! Arrasta as peças para os montar outra vez.',
+    color: '#c0ca33',
+    tag: 'Atenção',
+    load: () => import('../games/montar/montar.js'),
+  },
 ];
 
 export function findGame(id) {
