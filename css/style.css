@@ -2001,3 +2001,83 @@ main {
   .damas-lado .player { flex: none; width: 100%; }
   .damas-lado .actions { flex-direction: column; width: 100%; }
 }
+
+/* ---------- Os Dentes ---------- */
+.dentes-setup { max-width: 1080px; }
+.dentes-ola { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 14px; text-align: left; }
+.dentes-ola .setup-question { margin: 0 0 4px; }
+.dentes-ola-texto { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--ink-soft); }
+.dentes-fada { width: 110px; aspect-ratio: 140 / 160; flex: 0 0 auto; pointer-events: none; }
+.dentes-fada svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dentes-fada.menu, .dentes-fada.jogo { animation: dentes-flutua 2.4s ease-in-out infinite; }
+.dentes-fada .fada-asas { transform-origin: 70px 90px; animation: dentes-asas 0.5s ease-in-out infinite alternate; }
+@keyframes dentes-flutua { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes dentes-asas { from { transform: scaleX(1); } to { transform: scaleX(0.86); } }
+.dentes-moedas { display: inline-flex; align-items: center; gap: 6px; font-size: 26px; font-weight: 800; }
+.dentes-moeda { display: inline-block; width: 34px; height: 34px; }
+.dentes-moeda svg { width: 100%; height: 100%; display: block; }
+.dentes-moeda.mini { width: 20px; height: 20px; vertical-align: -4px; margin-right: 4px; }
+.dentes-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; padding-bottom: 12px; }
+.dentes-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 8px 12px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  transition: transform 0.1s;
+}
+.dentes-card:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(59, 42, 85, 0.15); }
+.dentes-card.adulto { background: #f2f7ff; }
+.dentes-card.feito { background: #fff8d6; }
+.dentes-card.proximo { box-shadow: 0 0 0 5px #29b6f6, var(--shadow); animation: pulse 1.4s infinite; }
+.dentes-card-tag { font-size: 14px; font-weight: 800; color: var(--ink-soft); }
+.dentes-card-icones { display: flex; gap: 2px; min-height: 52px; align-items: center; }
+.dentes-card-icones .dentes-icone { width: 40px; height: 48px; border-bottom: 5px solid var(--cor); border-radius: 6px; }
+.dentes-card-nome { font-size: 19px; font-weight: 800; }
+.dentes-card-info { font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+.dentes-icone { display: inline-block; }
+.dentes-icone svg { width: 100%; height: 100%; display: block; }
+
+.play.dentes { max-width: 1240px; gap: 8px; }
+.dentes-palco {
+  position: relative; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  touch-action: none; overflow: hidden; user-select: none; -webkit-user-select: none;
+}
+.dentes-boca { flex: 1 1 auto; height: 100%; min-width: 0; max-width: 100%; display: block; }
+.dentes-boca.ganhou { animation: dentes-sorri 0.8s ease-in-out 2; }
+@keyframes dentes-sorri { 50% { transform: scale(1.04); } }
+.dentes-montes { flex: 0 0 auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 10px 0; }
+.dentes-monte {
+  position: relative; width: 132px; padding: 8px 6px 6px; display: flex; flex-direction: column; align-items: center;
+  background: var(--card); border-radius: 20px; box-shadow: var(--shadow); border: 5px solid var(--cor);
+  touch-action: none; cursor: grab; transition: transform 0.15s, opacity 0.3s;
+}
+.dentes-monte .dentes-icone { width: 64px; height: 64px; pointer-events: none; }
+.dentes-monte-nome { font-size: 17px; font-weight: 800; pointer-events: none; }
+.dentes-n {
+  position: absolute; top: -10px; right: -10px; min-width: 36px; height: 36px; padding: 0 6px;
+  display: grid; place-items: center; border-radius: 999px; background: var(--cor); color: #fff;
+  font-size: 20px; font-weight: 800; pointer-events: none;
+}
+.dentes-monte.pegado { transform: scale(0.94); }
+.dentes-monte.vazio { opacity: 0.35; }
+.dentes-monte.chama { animation: pulse 0.6s 4; }
+.dentes-voa { position: absolute; left: 0; top: 0; z-index: 30; pointer-events: none; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.35)); }
+.dentes-voa svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dentes-palco > .dentes-fada { position: absolute; left: 0; top: 0; width: 110px; z-index: 20; transition: transform 0.9s ease-in-out; }
+.dentes-palco > .dentes-fada.voando { animation: none; }
+.dentes-palco > .dentes-fada.festa { animation: dentes-festa 0.7s ease-in-out 4; }
+@keyframes dentes-festa { 0%, 100% { rotate: 0deg; translate: 0 0; } 25% { rotate: -14deg; translate: 0 -16px; } 75% { rotate: 14deg; translate: 0 -16px; } }
+.dentes-dente { cursor: pointer; }
+.dentes-dente.novo { animation: dentes-entra 0.35s ease-out; transform-box: fill-box; }
+@keyframes dentes-entra { from { opacity: 0.3; } to { opacity: 1; } }
+.dentes-sitio.errado path { stroke: #ff3d57; stroke-width: 6; stroke-dasharray: none; }
+.dentes-sitio.aqui path { stroke: #ffe14d; stroke-width: 7; stroke-dasharray: none; fill: #ffe14d66; }
+.dentes-brilho circle { animation: dentes-brilho 0.7s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes dentes-brilho { from { opacity: 1; transform: scale(0.5); } to { opacity: 0; transform: scale(1.4); } }
+.dentes-palco > .dentes-moeda.cai { position: absolute; left: 50%; top: 40%; width: 110px; height: 110px; margin-left: -55px; z-index: 25; animation: dentes-moeda 1.6s ease-out forwards; }
+@keyframes dentes-moeda { 0% { transform: translateY(-300px) rotateY(0); opacity: 0; } 30% { opacity: 1; } 70% { transform: translateY(0) rotateY(720deg); } 100% { transform: translateY(0) rotateY(720deg) scale(1.1); } }
+@media (orientation: portrait) {
+  .dentes-palco { flex-direction: column; }
+  .dentes-boca { flex: 1 1 0; width: 100%; height: auto; min-height: 0; }
+  .dentes-montes { flex-direction: row; padding: 12px 12px 6px; }
+  .dentes-monte { width: 128px; }
+}
