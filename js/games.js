@@ -187,6 +187,15 @@ export const GAMES = [
     tag: 'Estratégia',
     load: () => import('../games/damas/damas.js'),
   },
+  {
+    id: 'dentes',
+    title: 'Os Dentes',
+    emoji: '🦷🧚',
+    description: 'Põe os incisivos, caninos e molares no sítio certo. A Fada Dentinha ajuda!',
+    color: '#29b6f6',
+    tag: 'Aprender',
+    load: () => import('../games/dentes/dentes.js'),
+  },
 ];
 
 export function findGame(id) {
