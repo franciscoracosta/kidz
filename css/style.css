@@ -530,6 +530,8 @@ main {
   gap: 12px;
   width: min(100cqw, 100cqh * var(--cols) / var(--rows), 760px);
 }
+.memory-grid-big { gap: 8px; width: min(100cqw, 100cqh * var(--cols) / var(--rows), 820px); }
+.memory-grid-big .memory-front { font-size: clamp(26px, 7cqmin, 64px); }
 .memory-card {
   aspect-ratio: 1;
   perspective: 600px;
