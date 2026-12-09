@@ -1,4 +1,4 @@
-import { TEMAS, NIVEIS, criarCartas, estrelas } from './logic.js';
+import { NIVEIS, temasDoNivel, criarCartas, estrelas } from './logic.js';
 
 export function mount(root, { sound, celebrate, el }) {
   let timer = null;
@@ -23,7 +23,8 @@ export function mount(root, { sound, celebrate, el }) {
 
   function jogar(nivel) {
     clearTimeout(timer);
-    const tema = TEMAS[Math.floor(Math.random() * TEMAS.length)];
+    const temas = temasDoNivel(nivel);
+    const tema = temas[Math.floor(Math.random() * temas.length)];
     const cartas = criarCartas(nivel.pares, tema);
     let viradas = [];
     let encontrados = 0;
@@ -32,7 +33,7 @@ export function mount(root, { sound, celebrate, el }) {
 
     const info = el('p', { class: 'message' }, `Tema: ${tema.nome}`);
     const contador = el('span', { class: 'stars-box' }, 'Jogadas: 0');
-    const grelha = el('div', { class: 'memory-grid', style: `--cols:${nivel.colunas};--rows:${Math.ceil(cartas.length / nivel.colunas)}` });
+    const grelha = el('div', { class: `memory-grid${nivel.colunas >= 6 ? ' memory-grid-big' : ''}`, style: `--cols:${nivel.colunas};--rows:${Math.ceil(cartas.length / nivel.colunas)}` });
     const botoes = cartas.map((c) => el('button', {
       class: 'memory-card',
       'aria-label': 'Carta virada para baixo',
