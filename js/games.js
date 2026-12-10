@@ -196,6 +196,15 @@ export const GAMES = [
     tag: 'Aprender',
     load: () => import('../games/dentes/dentes.js'),
   },
+  {
+    id: 'mil',
+    title: 'Contar até 1000',
+    emoji: '🔢💯',
+    description: 'Conta cubinhos, barras de 10 e placas de 100, salta na reta dos números e chega aos 1000!',
+    color: '#3949ab',
+    tag: 'Matemática',
+    load: () => import('../games/mil/mil.js'),
+  },
 ];
 
 export function findGame(id) {

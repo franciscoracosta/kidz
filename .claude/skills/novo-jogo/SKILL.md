@@ -82,6 +82,7 @@ Erros que já apareceram ou são fáceis de cometer neste projeto (acrescenta aq
 - **Emoji recente (ex.: 🍽️) aparece como quadrado** em alguns aparelhos → usar emoji antigos ou desenhar em CSS/SVG.
 - **Sombra/guia de uma peça escondida por baixo de outra peça já posta** (janela da torre debaixo da torre) → desenhar as guias numa camada por cima das peças postas e esconder cada guia quando o sítio fica cheio. Apareceu no Monta Outra Vez.
 - **Botão a pulsar (`animation: pulse`) faz o Playwright esperar para sempre por "estável"** → nos testes usar `click({ force: true })`.
+- **Classe genérica de outro jogo apanha o jogo novo** (o `.contado` do Contas pintou de bege os blocos do Contar até 1000) → começar todas as classes do jogo pelo seu prefixo (`ml-contado`, `ml-luz`...).
 - **Imagens da foto do iPad em formatos raros** (.heic, .webp, .avif) → aceitar `image/*` e avisar se não abrir.
 
 ## 6. Entregar
