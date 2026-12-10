@@ -205,6 +205,15 @@ export const GAMES = [
     tag: 'Matemática',
     load: () => import('../games/mil/mil.js'),
   },
+  {
+    id: 'procura',
+    title: 'Procura e Encontra',
+    emoji: '🔎🧸',
+    description: 'Está tudo desarrumado! Encontra as coisas da lista no meio da confusão.',
+    color: '#9c27b0',
+    tag: 'Atenção',
+    load: () => import('../games/procura/procura.js'),
+  },
 ];
 
 export function findGame(id) {
