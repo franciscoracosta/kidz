@@ -1,8 +1,24 @@
-import { gerarPuzzle, molhados, resolvido, rodar, dica, DIRECOES, CIMA, DIREITA, BAIXO, NIVEL_MAX } from './logic.js';
+import { gerarPuzzle, molhados, resolvido, rodar, dica, pingos, DIRECOES, CIMA, DIREITA, BAIXO, NIVEIS, NIVEL_MAX, NIVEL_PINGOS } from './logic.js';
 
 // Quantos puzzles certos para subir de nível.
 const PARA_SUBIR = 2;
 const NS = 'http://www.w3.org/2000/svg';
+const GUARDAR = 'kidz-canos-nivel';
+// Onde aparece a gota quando a água pinga por uma saída.
+const GOTA = { [CIMA]: 'cima', [DIREITA]: 'direita', [BAIXO]: 'baixo', 8: 'esquerda' };
+
+function lerNivel() {
+  try {
+    const v = Number(localStorage.getItem(GUARDAR));
+    return v >= 1 && v <= NIVEL_MAX ? v : 1;
+  } catch { return 1; }
+}
+function guardarNivel(v) {
+  try { localStorage.setItem(GUARDAR, String(v)); } catch { /* sem armazenamento */ }
+}
+
+/** Cor do botão do nível: fácil, difícil (ramos), muito difícil (sem pingar). */
+const grupo = (n) => (NIVEIS[n - 1].semPingos ? 'pingos' : NIVEIS[n - 1].cheio ? 'dificil' : 'facil');
 // Ponta de cada saída do cano, num quadrado de 100x100.
 const PONTA = { [CIMA]: [50, 0], [DIREITA]: [100, 50], [BAIXO]: [50, 100], 8: [0, 50] };
 
@@ -29,7 +45,7 @@ function desenharCano(cano) {
 }
 
 export function mount(root, { sound, celebrate, el }) {
-  let nivel = 1;
+  let nivel = lerNivel();
   let feitos = 0;
   let estrelas = 0;
   let puzzle = null;
@@ -44,6 +60,7 @@ export function mount(root, { sound, celebrate, el }) {
   const nivelBtn = el('button', { class: 'stars-box level-box', onclick: () => trocarNivel() });
   const mensagem = el('p', { class: 'message' });
   const tabuleiro = el('div', { class: 'pipes-board' });
+  const escolha = el('div', { class: 'pipes-levels', hidden: true });
   const ouvirBtn = el('button', { class: 'pill-btn', onclick: () => explicar() }, '🔊 Ouvir');
   const ajudaBtn = el('button', { class: 'pill-btn', onclick: () => ajudar() }, '💡 Ajuda');
   const outroBtn = el('button', { class: 'pill-btn', onclick: () => { sound.play('tap'); novo(); } }, '⏭️ Outro');
@@ -54,6 +71,7 @@ export function mount(root, { sound, celebrate, el }) {
       mensagem,
       el('div', { class: 'board-wrap' }, tabuleiro),
       el('div', { class: 'actions' }, ouvirBtn, ajudaBtn, outroBtn),
+      escolha,
     ),
   );
 
@@ -61,9 +79,12 @@ export function mount(root, { sound, celebrate, el }) {
 
   function explicar() {
     const muitas = puzzle.flores.length > 1;
-    sound.speak(muitas
+    let texto = muitas
       ? `Toca nos canos para os rodar. Leva a água da torneira até às ${puzzle.flores.length} flores!`
-      : 'Toca nos canos para os rodar. Leva a água da torneira até à flor!');
+      : 'Toca nos canos para os rodar. Leva a água da torneira até à flor!';
+    if (puzzle.semPingos) texto += ' E atenção: a água não pode pingar. Todos os canos com água têm de estar ligados.';
+    else if (NIVEIS[nivel - 1].cheio) texto += ' Cuidado, há canos que parecem bons mas não levam a lado nenhum.';
+    sound.speak(texto);
   }
 
   function atualizarTopo() {
@@ -80,19 +101,47 @@ export function mount(root, { sound, celebrate, el }) {
     return tiles[r * puzzle.tamanho + c];
   }
 
+  /** Mostra os botões de todos os níveis para escolher um. */
   function trocarNivel() {
     sound.play('tap');
-    nivel = nivel % NIVEL_MAX + 1;
-    feitos = 0;
-    novo();
+    if (!escolha.hidden) {
+      escolha.hidden = true;
+      return;
+    }
+    const botoes = NIVEIS.map((_, i) => el('button', {
+      class: `pipes-level ${grupo(i + 1)}${i + 1 === nivel ? ' atual' : ''}`,
+      'aria-label': `Nível ${i + 1}`,
+      onclick: () => {
+        sound.play('tap');
+        escolha.hidden = true;
+        nivel = i + 1;
+        feitos = 0;
+        guardarNivel(nivel);
+        novo();
+      },
+    }, String(i + 1)));
+    escolha.replaceChildren(
+      el('div', { class: 'pipes-levels-box' },
+        el('p', { class: 'pipes-levels-title' }, 'Escolhe o nível'),
+        el('div', { class: 'pipes-levels-grid' }, ...botoes),
+        el('p', { class: 'pipes-levels-legend' },
+          el('span', { class: 'pipes-level facil mini' }), ' fácil  ',
+          el('span', { class: 'pipes-level dificil mini' }), ' difícil  ',
+          el('span', { class: 'pipes-level pingos mini' }), ' 💧 sem pingar'),
+        el('button', { class: 'pill-btn', onclick: () => { sound.play('tap'); escolha.hidden = true; } }, '✖️ Fechar'),
+      ),
+    );
+    escolha.hidden = false;
   }
 
   function novo() {
     timers.forEach(clearTimeout);
     timers = [];
     acabou = false;
+    escolha.hidden = true;
     puzzle = gerarPuzzle(nivel);
     const n = puzzle.tamanho;
+    tabuleiro.classList.toggle('sem-pingos', puzzle.semPingos);
     grelha = puzzle.inicio.map((l) => l.slice());
     voltas = grelha.map((l) => l.map(() => 0));
     presos = grelha.map((l) => l.map(() => false));
@@ -119,7 +168,9 @@ export function mount(root, { sound, celebrate, el }) {
     regar();
 
     const nf = puzzle.flores.length;
-    dizer(nf > 1 ? `Leva a água 💧 até às ${nf} flores!` : 'Leva a água 💧 até à flor!');
+    let texto = nf > 1 ? `Leva a água 💧 até às ${nf} flores!` : 'Leva a água 💧 até à flor!';
+    if (puzzle.semPingos) texto += ' Sem pingar!';
+    dizer(texto);
     atualizarTopo();
     explicar();
   }
@@ -142,6 +193,13 @@ export function mount(root, { sound, celebrate, el }) {
             icon.classList.add('grow');
           }
         }
+      }
+    }
+    // Gotas onde a água pinga (só nos níveis em que isso conta).
+    tabuleiro.querySelectorAll('.pipe-drip').forEach((g) => g.remove());
+    if (puzzle.semPingos) {
+      for (const { r, c, d } of pingos(grelha, puzzle.fonte, m)) {
+        tile(r, c).append(el('span', { class: `pipe-drip ${GOTA[d]}`, 'aria-hidden': 'true' }, '💧'));
       }
     }
     return m;
@@ -173,7 +231,10 @@ export function mount(root, { sound, celebrate, el }) {
     regar();
     if (resolvido(grelha, puzzle)) return ganhou();
     const agora = puzzle.flores.filter(({ r: fr, c: fc }) => tile(fr, fc).classList.contains('wet')).length;
-    if (agora > antes) {
+    if (puzzle.semPingos && agora === puzzle.flores.length) {
+      dizer('As flores têm água, mas está a pingar 💧! Fecha os canos com gotas.', 'good');
+      if (antes < agora) sound.speak('Quase! Mas a água está a pingar. Roda os canos com gotas.');
+    } else if (agora > antes) {
       sound.play('p1');
       const faltam = puzzle.flores.length - agora;
       dizer(`Boa! 🌻 Falta${faltam > 1 ? 'm' : ''} ${faltam} flor${faltam > 1 ? 'es' : ''}.`, 'good');
@@ -207,13 +268,16 @@ export function mount(root, { sound, celebrate, el }) {
       nivel++;
       feitos = 0;
       subiu = true;
+      guardarNivel(nivel);
     }
     atualizarTopo();
     tabuleiro.classList.add('solved');
     const texto = subiu ? `As flores têm água! Subiste para o nível ${nivel} 🚀` : 'As flores têm água! 🌻🎉';
     dizer(texto, 'good');
     sound.play('win');
-    sound.speak(subiu ? `Conseguiste! Agora é o nível ${nivel}.` : 'Conseguiste! As flores já têm água.');
+    let fala = subiu ? `Conseguiste! Agora é o nível ${nivel}.` : 'Conseguiste! As flores já têm água.';
+    if (subiu && nivel === NIVEL_PINGOS) fala += ' Agora a água não pode pingar!';
+    sound.speak(fala);
     celebrate();
     later(novo, subiu ? 3200 : 2600);
   }
