@@ -929,6 +929,54 @@ main {
   pointer-events: none;
 }
 .pipe-icon.grow { animation: pop-in 0.35s; }
+.pipes-board.sem-pingos { background: #a8d8f0; }
+.pipe-drip {
+  position: absolute;
+  font-size: min(calc(100cqw / var(--n) * 0.32), calc(100cqh / var(--n) * 0.32), 30px);
+  line-height: 1;
+  pointer-events: none;
+  z-index: 2;
+  animation: drip 0.9s ease-in-out infinite;
+}
+.pipe-drip.cima { top: -0.2em; left: 50%; translate: -50% 0; }
+.pipe-drip.baixo { bottom: -0.2em; left: 50%; translate: -50% 0; }
+.pipe-drip.esquerda { left: -0.2em; top: 50%; translate: 0 -50%; }
+.pipe-drip.direita { right: -0.2em; top: 50%; translate: 0 -50%; }
+@keyframes drip { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(18%) scale(1.15); } }
+.pipes-levels {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(59, 42, 85, 0.45);
+}
+.pipes-levels-box {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  padding: 22px;
+  max-width: min(92vw, 640px);
+  background: #fffaf0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.pipes-levels-title { margin: 0; font-size: 1.6rem; font-weight: 800; }
+.pipes-levels-grid { display: grid; grid-template-columns: repeat(6, 72px); gap: 10px; }
+.pipes-level {
+  width: 72px;
+  height: 72px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  border-radius: 18px;
+  color: #fff;
+}
+.pipes-level.facil { background: #66bb6a; }
+.pipes-level.dificil { background: #ff9800; }
+.pipes-level.pingos { background: #1e88e5; }
+.pipes-level.atual { box-shadow: 0 0 0 5px var(--ink); }
+.pipes-level.mini { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: middle; }
+.pipes-levels-legend { margin: 0; font-size: 1.1rem; }
 
 /* ---------- Puzzle ---------- */
 .puzzle-setup { max-width: 980px; }

@@ -11,6 +11,13 @@
 // pontas do labirinto. Os canos que levam a água ficam no tabuleiro; os
 // outros quadrados ficam vazios ou com canos que não servem para nada.
 // No fim baralha-se a rotação de cada cano.
+//
+// Níveis difíceis (a partir do 10):
+// - "cheio": todos os quadrados têm o cano verdadeiro do labirinto, por isso
+//   os canos a enganar parecem bons e ligam-se uns aos outros (ramos sem saída).
+// - "semPingos": além de chegar às flores, a água não pode pingar: um cano com
+//   água não pode ter uma saída virada para a parede ou para um cano que não a
+//   recebe. Obriga a acertar o tabuleiro todo.
 
 export const CIMA = 1;
 export const DIREITA = 2;
@@ -20,7 +27,8 @@ export const DIRECOES = [CIMA, DIREITA, BAIXO, ESQUERDA];
 const PASSO = { [CIMA]: [-1, 0], [DIREITA]: [0, 1], [BAIXO]: [1, 0], [ESQUERDA]: [0, -1] };
 const OPOSTA = { [CIMA]: BAIXO, [DIREITA]: ESQUERDA, [BAIXO]: CIMA, [ESQUERDA]: DIREITA };
 
-// Cada nível: tamanho da grelha, quantas flores, e se há canos a mais para enganar.
+// Cada nível: tamanho da grelha, quantas flores, se há canos a mais para enganar,
+// se os canos a enganar são ramos do labirinto (cheio) e se a água pode pingar.
 export const NIVEIS = [
   { tamanho: 3, flores: 1, enganos: false },
   { tamanho: 4, flores: 1, enganos: false },
@@ -31,7 +39,20 @@ export const NIVEIS = [
   { tamanho: 6, flores: 3, enganos: true },
   { tamanho: 7, flores: 3, enganos: true },
   { tamanho: 7, flores: 4, enganos: true },
+  // Difíceis: os canos a enganar são ramos verdadeiros que não levam a lado nenhum.
+  { tamanho: 7, flores: 4, enganos: true, cheio: true },
+  { tamanho: 8, flores: 4, enganos: true, cheio: true },
+  { tamanho: 8, flores: 5, enganos: true, cheio: true },
+  { tamanho: 9, flores: 6, enganos: true, cheio: true },
+  // Muito difíceis: a água não pode pingar.
+  { tamanho: 5, flores: 2, enganos: true, cheio: true, semPingos: true },
+  { tamanho: 6, flores: 3, enganos: true, cheio: true, semPingos: true },
+  { tamanho: 7, flores: 4, enganos: true, cheio: true, semPingos: true },
+  { tamanho: 8, flores: 5, enganos: true, cheio: true, semPingos: true },
+  { tamanho: 9, flores: 7, enganos: true, cheio: true, semPingos: true },
 ];
+/** Primeiro nível em que a água não pode pingar (para avisar). */
+export const NIVEL_PINGOS = NIVEIS.findIndex((n) => n.semPingos) + 1;
 export const NIVEL_MAX = NIVEIS.length;
 
 /** Roda um cano 90 graus para a direita, `vezes` vezes. */
@@ -110,10 +131,33 @@ export function molhados(grelha, fonte) {
   return m;
 }
 
-/** A água chega a todas as flores? */
+/**
+ * Sítios por onde a água pinga: saídas de canos com água que dão para a
+ * parede ou para um quadrado que não tem saída de volta. Devolve [{r,c,d}].
+ */
+export function pingos(grelha, fonte, m = molhados(grelha, fonte)) {
+  const n = grelha.length;
+  const lista = [];
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (!m[r][c]) continue;
+      for (const d of DIRECOES) {
+        if (!(grelha[r][c] & d)) continue;
+        const [dr, dc] = PASSO[d];
+        const rr = r + dr;
+        const cc = c + dc;
+        if (rr < 0 || rr >= n || cc < 0 || cc >= n || !(grelha[rr][cc] & OPOSTA[d])) lista.push({ r, c, d });
+      }
+    }
+  }
+  return lista;
+}
+
+/** A água chega a todas as flores (e, se o nível pede, sem pingar)? */
 export function resolvido(grelha, puzzle) {
   const m = molhados(grelha, puzzle.fonte);
-  return puzzle.flores.every(({ r, c }) => m[r][c]);
+  if (!puzzle.flores.every(({ r, c }) => m[r][c])) return false;
+  return !puzzle.semPingos || pingos(grelha, puzzle.fonte, m).length === 0;
 }
 
 /** Distância (em passos do labirinto) de cada quadrado à torneira, e o caminho de volta. */
@@ -165,7 +209,7 @@ const CANOS_ENGANO = [CIMA | BAIXO, CIMA | DIREITA, CIMA | DIREITA | BAIXO];
  *   solucao: [[cano]], inicio: [[cano]] }
  */
 export function gerarPuzzle(nivel, random = Math.random) {
-  const { tamanho: n, flores: quantas, enganos } = NIVEIS[Math.min(Math.max(nivel, 1), NIVEL_MAX) - 1];
+  const { tamanho: n, flores: quantas, enganos, cheio = false, semPingos = false } = NIVEIS[Math.min(Math.max(nivel, 1), NIVEL_MAX) - 1];
   for (;;) {
     const arvore = labirinto(n, random);
     const fonte = { r: Math.floor(random() * n), c: Math.floor(random() * n) };
@@ -183,10 +227,16 @@ export function gerarPuzzle(nivel, random = Math.random) {
         p = q;
       }
     }
+    // caminho: os canos que a ajuda acerta (só os que levam a água às flores,
+    // ou o tabuleiro todo quando a água não pode pingar).
+    const caminhoGrelha = semPingos ? arvore : solucao.map((l) => l.slice());
     const tipo = vazia(n, 'vazio');
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
-        if (solucao[r][c]) tipo[r][c] = 'cano';
+        if (cheio) {
+          tipo[r][c] = 'cano';
+          solucao[r][c] = arvore[r][c];
+        } else if (solucao[r][c]) tipo[r][c] = 'cano';
         else if (enganos) {
           tipo[r][c] = 'cano';
           solucao[r][c] = rodar(CANOS_ENGANO[Math.floor(random() * CANOS_ENGANO.length)], Math.floor(random() * 4));
@@ -200,7 +250,7 @@ export function gerarPuzzle(nivel, random = Math.random) {
       const inicio = solucao.map((linha, r) => linha.map((cano, c) => (
         tipo[r][c] === 'cano' ? rodar(cano, Math.floor(random() * 4)) : cano
       )));
-      const puzzle = { tamanho: n, fonte, flores, tipo, solucao, inicio };
+      const puzzle = { tamanho: n, fonte, flores, tipo, solucao, inicio, caminho: caminhoGrelha, semPingos };
       if (!resolvido(inicio, puzzle) && acertados(inicio, puzzle) < caminho(puzzle) * 0.6) return puzzle;
     }
   }
@@ -208,17 +258,17 @@ export function gerarPuzzle(nivel, random = Math.random) {
 
 /** Quadrados que fazem parte do caminho da água (sem contar os canos a enganar). */
 export function noCaminho(puzzle, r, c) {
-  const { solucao, fonte } = puzzle;
-  return molhados(solucao, fonte)[r][c];
+  const { caminho: cam, fonte } = puzzle;
+  return molhados(cam, fonte)[r][c];
 }
 
 function caminho(puzzle) {
-  const m = molhados(puzzle.solucao, puzzle.fonte);
+  const m = molhados(puzzle.caminho, puzzle.fonte);
   return m.flat().filter(Boolean).length;
 }
 
 function acertados(grelha, puzzle) {
-  const m = molhados(puzzle.solucao, puzzle.fonte);
+  const m = molhados(puzzle.caminho, puzzle.fonte);
   let n = 0;
   grelha.forEach((linha, r) => linha.forEach((cano, c) => {
     if (m[r][c] && puzzle.tipo[r][c] === 'cano' && cano === puzzle.solucao[r][c]) n++;
@@ -231,8 +281,8 @@ function acertados(grelha, puzzle) {
  * torneira. Devolve { r, c } ou null.
  */
 export function dica(grelha, puzzle) {
-  const { solucao, fonte, tipo } = puzzle;
-  const { dist } = distancias(solucao, fonte);
+  const { solucao, fonte, tipo, caminho: cam } = puzzle;
+  const { dist } = distancias(cam, fonte);
   let melhor = null;
   grelha.forEach((linha, r) => linha.forEach((cano, c) => {
     if (tipo[r][c] !== 'cano' || dist[r][c] < 0 || cano === solucao[r][c]) return;
