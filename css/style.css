@@ -2471,6 +2471,179 @@ main {
 @keyframes pr-pulo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
 @keyframes pr-abanar { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
 
+/* ---------- O Chão é Lava ---------- */
+.play.lv { position: relative; max-width: 1100px; gap: 10px; }
+.lv-wrap { min-height: 220px; }
+.lv-tabuleiro {
+  --cols: 5;
+  --rows: 6;
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--cols) / var(--rows)), 820px);
+  aspect-ratio: var(--cols) / var(--rows);
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 30%, #ffd43b 0 6%, transparent 14%),
+    radial-gradient(circle at 75% 70%, #ffd43b 0 5%, transparent 13%),
+    radial-gradient(circle at 60% 20%, #ffa94d 0 8%, transparent 18%),
+    linear-gradient(160deg, #ff922b, #f03e3e 55%, #c92a2a);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  box-shadow: 0 0 0 8px #862e9c, var(--shadow);
+  container-type: size;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: box-shadow 0.3s;
+}
+.lv-tabuleiro.lv-ganhou { box-shadow: 0 0 0 8px var(--win), var(--shadow); }
+.lv-fundo { position: absolute; inset: 0; pointer-events: none; animation: lv-ondas 6s ease-in-out infinite alternate; }
+.lv-fundo i {
+  position: absolute;
+  width: 4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe066;
+  box-shadow: 0 0 8px #fff3bf;
+  opacity: 0;
+  animation: lv-bolha 3s ease-in infinite;
+}
+@keyframes lv-bolha {
+  0% { transform: scale(0.2); opacity: 0; }
+  40% { opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes lv-ondas { from { filter: hue-rotate(0deg) brightness(1); } to { filter: hue-rotate(-12deg) brightness(1.08); } }
+.lv-grelha {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+}
+.lv-casa { position: relative; display: flex; align-items: center; justify-content: center; }
+.lv-peca {
+  width: 92%;
+  height: 92%;
+  transition: transform 0.6s ease-in, opacity 0.6s ease-in, filter 0.6s;
+  filter: drop-shadow(0 4px 0 rgba(90, 20, 0, 0.45));
+  pointer-events: none;
+}
+.lv-peca svg { width: 100%; height: 100%; display: block; }
+.lv-sofa .lv-peca { animation: lv-respira 1.6s ease-in-out infinite; }
+@keyframes lv-respira { 50% { transform: scale(1.06); } }
+.lv-casa.lv-baixo .lv-peca { transform: scale(0.7) translateY(8%); opacity: 0.25; filter: sepia(1) saturate(4) hue-rotate(-20deg); }
+.lv-casa.lv-treme .lv-peca { animation: lv-treme 0.18s linear infinite; }
+@keyframes lv-treme { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4%) rotate(-3deg); } 75% { transform: translateX(4%) rotate(3deg); } }
+.lv-casa.lv-afunda .lv-peca,
+.lv-casa.lv-coberta .lv-peca { transform: scale(0.4) translateY(30%); opacity: 0; filter: sepia(1) saturate(5) hue-rotate(-30deg); }
+.lv-casa.lv-quente .lv-peca { animation: lv-quente 0.5s ease-in-out infinite alternate; }
+.lv-casa.lv-quente::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 60, 0, 0.35);
+  animation: lv-quente-fundo 0.5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes lv-quente { to { filter: drop-shadow(0 0 10px #ff6b00) brightness(1.15); } }
+@keyframes lv-quente-fundo { to { background: rgba(255, 200, 0, 0.45); } }
+.lv-casa.lv-alvo::after {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border-radius: 22%;
+  border: 5px dashed #fff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+  animation: lv-alvo 1s ease-in-out infinite;
+  pointer-events: none;
+}
+.lv-grelha.lv-mostra .lv-casa.lv-alvo::after { animation: lv-alvo 0.25s ease-in-out 6; border-color: #ffe066; }
+@keyframes lv-alvo { 50% { transform: scale(0.9); opacity: 0.6; } }
+.lv-casa.lv-pista::before {
+  content: attr(data-passo);
+  position: absolute;
+  z-index: 1;
+  top: 4%;
+  right: 6%;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffe066;
+  border: 3px solid #f08c00;
+  color: #5c2c00;
+  font-weight: 900;
+  font-size: min(5cqw, 5cqh, 34px);
+  animation: pop-in 0.3s;
+  pointer-events: none;
+}
+.lv-pipoca {
+  position: absolute;
+  z-index: 3;
+  width: calc(100% / var(--cols) * 0.78);
+  aspect-ratio: 100 / 110;
+  transform: translate(-50%, -58%);
+  transition: left 0.3s ease-out, top 0.3s ease-out;
+  pointer-events: none;
+}
+.lv-pipoca svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.lv-pipoca.lv-sem-mexer { transition: none; }
+.lv-pipoca.lv-salta svg { animation: lv-salto 0.3s ease-out; }
+@keyframes lv-salto { 0% { transform: translateY(0) scale(1, 0.9); } 50% { transform: translateY(-35%) scale(0.95, 1.08); } 100% { transform: translateY(0) scale(1); } }
+.lv-pipoca.lv-cai svg { animation: lv-cai 1.4s ease-in forwards; }
+@keyframes lv-cai {
+  0% { transform: translateY(0); filter: none; }
+  20% { transform: translateY(-40%) rotate(-10deg); }
+  100% { transform: translateY(30%) scale(0.5); opacity: 0.2; filter: sepia(1) saturate(6) hue-rotate(-30deg); }
+}
+.lv-pipoca.lv-cai .lv-boca { d: path('M40 72q10 -10 20 0'); }
+.lv-pipoca.lv-feliz svg { animation: lv-feliz 0.5s ease-in-out 4; }
+@keyframes lv-feliz { 50% { transform: translateY(-25%) rotate(8deg); } }
+.lv-niveis {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(59, 42, 85, 0.45);
+  border-radius: 24px;
+}
+.lv-niveis-caixa {
+  background: var(--card);
+  border-radius: 28px;
+  padding: 20px 26px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 96%;
+}
+.lv-niveis-caixa h2 { margin: 0; font-size: 28px; }
+.lv-niveis-grelha { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.lv-nivel {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 22px;
+  font-size: 38px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+}
+.lv-nivel:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2); }
+.lv-n-almofadas { background: #339af0; }
+.lv-n-caixas { background: #c08552; }
+.lv-n-pedras { background: #868e96; }
+.lv-n-sobe { background: #f03e3e; }
+.lv-atual { outline: 6px solid #ffd43b; }
+.lv-nivel-estrela { position: absolute; top: -8px; right: -6px; font-size: 26px; }
+@media (max-width: 600px) { .lv-nivel { width: 70px; height: 70px; font-size: 30px; } }
+
 /* ---------- Caça ao Tesouro ---------- */
 .ts-setup { max-width: 860px; }
 .ts-topo { display: flex; align-items: center; justify-content: center; gap: 12px; }

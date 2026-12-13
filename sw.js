@@ -1,6 +1,6 @@
 // Guarda a app no dispositivo para funcionar sem internet.
 // Sempre que mudares ficheiros, sobe a versão para os iPads irem buscar a nova.
-const VERSION = 'kidz-v25';
+const VERSION = 'kidz-v26';
 const FILES = [
   './',
   './index.html',
@@ -58,6 +58,9 @@ const FILES = [
   './games/procura/procura.js',
   './games/procura/logic.js',
   './games/procura/objetos.js',
+  './games/lava/lava.js',
+  './games/lava/logic.js',
+  './games/lava/desenhos.js',
   './games/tesouro/tesouro.js',
   './games/tesouro/logic.js',
   './games/tesouro/desenhos.js',

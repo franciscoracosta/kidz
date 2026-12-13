@@ -215,6 +215,15 @@ export const GAMES = [
     load: () => import('../games/procura/procura.js'),
   },
   {
+    id: 'lava',
+    title: 'O Chão é Lava',
+    emoji: '🔥🛋️',
+    description: 'Salta de almofada em almofada até ao sofá, sem tocar na lava!',
+    color: '#e8590c',
+    tag: 'Ação',
+    load: () => import('../games/lava/lava.js'),
+  },
+  {
     id: 'tesouro',
     title: 'Caça ao Tesouro',
     emoji: '🏴‍☠️💰',
