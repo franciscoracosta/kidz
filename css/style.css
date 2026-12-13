@@ -2643,3 +2643,131 @@ main {
 .lv-atual { outline: 6px solid #ffd43b; }
 .lv-nivel-estrela { position: absolute; top: -8px; right: -6px; font-size: 26px; }
 @media (max-width: 600px) { .lv-nivel { width: 70px; height: 70px; font-size: 30px; } }
+
+/* ---------- Caça ao Tesouro ---------- */
+.ts-setup { max-width: 860px; }
+.ts-topo { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.ts-topo .setup-hint { margin-bottom: 8px; }
+.ts-louro { width: 96px; height: 96px; flex: none; }
+.ts-grupo { font-size: 22px; margin: 10px 0 8px; }
+.ts-niveis { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 12px; }
+.ts-semler { grid-template-columns: repeat(7, 1fr); }
+.ts-nivel {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-height: 96px; padding: 8px 6px;
+  background: #fff3c4; border-radius: 20px; box-shadow: var(--shadow);
+  border: 4px solid transparent; font-weight: 800;
+}
+.ts-nivel:active { transform: translateY(4px); }
+.ts-nivel.ts-ler { background: #dcf0ff; }
+.ts-nivel.ts-atual { border-color: #ffb300; }
+.ts-nivel-num { font-size: 15px; color: var(--ink-soft); }
+.ts-nivel-emoji { font-size: 32px; line-height: 1.1; }
+.ts-nivel-nome { font-size: 16px; }
+
+.ts-play { max-width: 1400px; }
+.ts-area {
+  --card-w: min(30cqw, 300px);
+  display: flex; gap: 14px; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+}
+.ts-cartao {
+  flex: none;
+  width: var(--card-w);
+  height: min(100cqh, 440px);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 12px;
+  background: #fff8e1;
+  border: 5px solid #e0bf6e;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.ts-cartao.ts-novo { animation: pop-in 0.35s; }
+.ts-cartao-titulo { font-size: 22px; font-weight: 800; }
+.ts-ilha {
+  position: relative;
+  width: min(calc(100cqw - var(--card-w) - 14px), calc(100cqh * 1000 / 700));
+  aspect-ratio: 1000 / 700;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.ts-fundo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ts-grelha {
+  position: absolute; inset: 15% 11% 12% 11%;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+  gap: 2%;
+}
+.ts-sitio {
+  position: relative;
+  min-width: 0; min-height: 0;
+  padding: 4%;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.35);
+  transition: opacity 0.3s, background 0.2s;
+}
+.ts-sitio:active { background: rgba(255, 255, 255, 0.7); }
+.ts-sitio .ts-desenho { width: 100%; height: 100%; display: block; pointer-events: none; }
+.ts-sitio.ts-visto::after {
+  content: '✓'; position: absolute; right: 4px; top: 2px;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #1fa34a; color: #fff; font-size: 17px; font-weight: 800; line-height: 26px;
+}
+.ts-sitio.ts-apagado { opacity: 0.25; }
+.ts-sitio.ts-brilha { background: rgba(255, 236, 130, 0.95); animation: pulse 0.8s infinite; box-shadow: 0 0 0 5px #ffb300; }
+.ts-sitio.ts-abana { animation: shake 0.4s; }
+.ts-sitio.ts-tesouro { background: rgba(255, 236, 130, 0.9); animation: pop-in 0.4s; }
+.ts-rolo { position: absolute; left: 15%; top: -10%; width: 70%; height: 70%; animation: ts-sobe 1.5s forwards; pointer-events: none; }
+@keyframes ts-sobe { 0% { transform: translateY(40%) scale(0.4); opacity: 0; } 30% { transform: translateY(0) scale(1.1); opacity: 1; } 100% { transform: translateY(-20%) scale(1); opacity: 1; } }
+
+.ts-pista-desenho { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.ts-pista-desenho .ts-desenho { width: 100%; height: 100%; max-width: 240px; }
+.ts-sombra [fill]:not([fill="none"]) { fill: #4a3b63 !important; opacity: 1 !important; }
+.ts-sombra * { stroke: #4a3b63 !important; }
+.ts-lupa .ts-desenho { border-radius: 50%; border: 8px solid #8d6e63; background: #fff; aspect-ratio: 1; width: auto; max-height: 220px; }
+.ts-mapa {
+  width: min(100%, 240px);
+  aspect-ratio: calc(var(--cols) * 10) / calc(var(--rows) * 10);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 5px; padding: 10px;
+  background: #f6dc9a; border: 4px dashed #c68642; border-radius: 16px;
+}
+.ts-mapa span { background: #9ccc65; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.ts-mapa .ts-x { background: #fff3c4; color: #e53935; font-size: 30px; font-weight: 900; }
+.ts-pista-seta { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.ts-pista-seta.ts-vertical { flex-direction: column; }
+.ts-seta-sitio { width: 37%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 14px; }
+.ts-vertical .ts-seta-sitio { width: auto; height: 34%; }
+.ts-seta-sitio svg { width: 100%; height: 100%; }
+.ts-seta-alvo { border: 4px dashed #ffb300; font-size: 44px; font-weight: 900; color: #ffb300; background: #fffdf3; }
+.ts-seta { width: 26%; aspect-ratio: 1; }
+.ts-vertical .ts-seta { width: auto; height: 24%; }
+.ts-seta svg { width: 100%; height: 100%; }
+.ts-pista-ler { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.ts-palavra { font-size: clamp(34px, 4.6cqw, 54px); font-weight: 900; letter-spacing: 2px; text-align: center; line-height: 1.1; }
+.ts-sil0 { color: #e5533d; }
+.ts-sil1 { color: #1e88e5; }
+.ts-sil + .ts-sil::before { content: '·'; color: var(--ink-soft); margin: 0 2px; }
+.ts-frase { text-transform: none; letter-spacing: 1px; color: var(--ink); }
+.ts-pista-mini { width: 40%; max-width: 110px; aspect-ratio: 1; }
+.ts-pista-mini svg { width: 100%; height: 100%; }
+.ts-ouvir { padding: 10px 26px; font-size: 26px; }
+.ts-fim { position: relative; }
+.ts-louro-fim { position: absolute; right: 0; bottom: 0; width: 42%; height: 42%; }
+.ts-estrelas { font-size: 34px; }
+
+@media (orientation: portrait) {
+  .ts-semler { grid-template-columns: repeat(4, 1fr); }
+  .ts-area { flex-direction: column; --card-h: min(36cqh, 360px); }
+  .ts-cartao { width: min(100cqw, 600px); height: var(--card-h); flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .ts-cartao-titulo { width: 100%; text-align: center; font-size: 20px; }
+  .ts-cartao > :nth-child(2) { flex: 1 1 0; height: calc(100% - 40px); }
+  .ts-ilha { width: min(100cqw, calc((100cqh - var(--card-h) - 14px) * 1000 / 700)); }
+  .ts-palavra { font-size: clamp(34px, 6cqw, 54px); }
+  .ts-pista-ler { flex-direction: row; }
+  .ts-vertical .ts-seta-sitio { height: 38%; }
+  .ts-vertical .ts-seta { height: 22%; }
+}
