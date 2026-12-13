@@ -214,6 +214,15 @@ export const GAMES = [
     tag: 'Atenção',
     load: () => import('../games/procura/procura.js'),
   },
+  {
+    id: 'tesouro',
+    title: 'Caça ao Tesouro',
+    emoji: '🏴‍☠️💰',
+    description: 'Segue as pistas pela ilha: desenhos, sombras, mapas, setas e palavras para quem está a aprender a ler.',
+    color: '#ffb300',
+    tag: 'Aventura',
+    load: () => import('../games/tesouro/tesouro.js'),
+  },
 ];
 
 export function findGame(id) {
