@@ -232,6 +232,15 @@ export const GAMES = [
     tag: 'Aventura',
     load: () => import('../games/tesouro/tesouro.js'),
   },
+  {
+    id: 'apanhada',
+    title: 'A Apanhada',
+    emoji: '🔴💨🔵',
+    description: 'Uma bola apanha e a outra foge! Contra o iPad ou a dois.',
+    color: '#d81b60',
+    tag: 'Ação',
+    load: () => import('../games/apanhada/apanhada.js'),
+  },
 ];
 
 export function findGame(id) {

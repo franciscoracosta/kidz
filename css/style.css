@@ -2771,3 +2771,39 @@ main {
   .ts-vertical .ts-seta-sitio { height: 38%; }
   .ts-vertical .ts-seta { height: 22%; }
 }
+
+/* ---------- A Apanhada ---------- */
+.play.ap { max-width: 1240px; gap: 8px; }
+.ap-wrap {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 0 0 8px #5aa13a, var(--shadow);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ap-campo { display: block; touch-action: none; }
+.ap-relogio {
+  width: min(100%, 600px);
+  height: 16px;
+  border-radius: 99px;
+  background: rgba(59, 42, 85, 0.12);
+  overflow: hidden;
+}
+.ap-relogio-barra { height: 100%; width: 100%; background: #ffb300; border-radius: 99px; }
+.ap-relogio.pouco .ap-relogio-barra { background: #e53935; }
+.ap-intro { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 4px 0 8px; }
+.ap-bola {
+  width: 72px; height: 72px; border-radius: 50%;
+  box-shadow: inset -8px -10px 0 rgba(0, 0, 0, 0.18);
+}
+.ap-bola.b0 { background: #ff4d5e; box-shadow: 0 0 0 7px #ffd23f, inset -8px -10px 0 rgba(0, 0, 0, 0.18); }
+.ap-bola.b1 { background: #3f8cff; animation: ap-foge 1.2s ease-in-out infinite alternate; }
+.ap-seta { font-size: 40px; }
+@keyframes ap-foge { to { transform: translateX(26px); } }
+.ap-nivel { position: relative; }
+.ap-nivel.n1 { background: #fff6c7; }
+.ap-nivel.n2 { background: #d7f7e2; }
+.ap-nivel.n3 { background: #c5e8c0; }
+.ap-velocidade { position: absolute; top: 8px; right: 12px; font-size: 30px; }
