@@ -2928,3 +2928,211 @@ main {
   .sd-btn-pao svg { width: 88%; }
   .sd-btn-pao .sd-btn-nome { font-size: 17px; }
 }
+
+/* ---------- Robôs Lutadores ---------- */
+.lt-robo { width: 100%; height: 100%; display: block; overflow: visible; }
+.virado .lt-robo, .lt-robo.virado { transform: scaleX(-1); }
+.lt-setup { max-width: 900px; }
+.lt-capa { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin: 4px 0 6px; }
+.lt-capa-robo { width: 170px; aspect-ratio: 230 / 240; }
+.lt-capa-robo:first-child { animation: lt-balanca 1.4s ease-in-out infinite alternate; }
+.lt-capa-robo.virado { animation: lt-balanca 1.4s ease-in-out infinite alternate-reverse; }
+.lt-capa-vs { font-size: 54px; align-self: center; animation: pulse 1s infinite; }
+@keyframes lt-balanca { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-8px) rotate(2deg); } }
+.lt-oficina-btn { --card: #e3ecf0; background: #e3ecf0; }
+
+/* Oficina */
+.play.lt-oficina { max-width: 1100px; gap: 8px; }
+.lt-oficina-corpo { display: flex; gap: 24px; align-items: center; justify-content: center; width: 100%; flex: 1; min-height: 0; }
+.lt-oficina-robo {
+  width: min(40vw, 42vh, 380px); aspect-ratio: 230 / 240; flex: none;
+  padding: 16px; background: #e3ecf0; border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.lt-oficina-robo.lt-salta { animation: pop-in 0.3s; }
+.lt-linhas { display: flex; flex-direction: column; gap: 14px; }
+.lt-linha h3 { margin: 0 0 6px; font-size: 22px; }
+.lt-pecas { display: flex; gap: 12px; flex-wrap: wrap; }
+.lt-peca {
+  width: 84px; height: 84px; padding: 6px; border-radius: 20px;
+  background: var(--card); box-shadow: var(--shadow); border: 5px solid transparent;
+}
+.lt-peca svg { width: 100%; height: 100%; display: block; }
+.lt-peca.escolhida { border-color: #ffb300; transform: scale(1.06); }
+.lt-peca.lt-cor { border-color: rgba(255, 255, 255, 0.9); }
+.lt-peca.lt-cor.escolhida { border-color: #3b2a55; }
+.lt-so-cabeca { transform: scale(1.9) translate(-2px, 24%); }
+.lt-so-cabeca .lt-corpo, .lt-so-cabeca .lt-pernas, .lt-so-cabeca .lt-braco-frente, .lt-so-cabeca .lt-braco-tras,
+.lt-so-cabeca .lt-sombra, .lt-so-cabeca .lt-escudo-svg { display: none; }
+.lt-peca:has(.lt-so-cabeca) { overflow: hidden; }
+@media (orientation: portrait) {
+  .lt-oficina-corpo { flex-direction: column; }
+  .lt-oficina-robo { width: min(60vw, 36vh, 380px); }
+}
+
+/* Escolher adversário */
+.lt-advs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 8px 0 16px; }
+.lt-adv {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 12px 8px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow);
+  border: 5px solid transparent; font-weight: 800;
+}
+.lt-adv:active { transform: translateY(4px); }
+.lt-adv.proximo { border-color: #455a64; }
+.lt-adv.fechado .lt-adv-robo { filter: grayscale(1) brightness(0.7); opacity: 0.6; }
+.lt-adv-robo { width: min(150px, 22vw); aspect-ratio: 230 / 240; }
+.lt-adv-nome { font-size: 20px; }
+.lt-adv-forca { font-size: 16px; }
+.lt-cadeado { position: absolute; top: 34%; font-size: 48px; }
+
+/* Luta */
+.play.lt { max-width: 1240px; gap: 6px; }
+.lt-fichas { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.lt-ficha {
+  flex: 1 1 0; max-width: 460px; display: flex; flex-direction: column; gap: 4px;
+  padding: 6px 12px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow);
+  border: 4px solid var(--p1-soft);
+}
+.lt-ficha.f1 { border-color: var(--p2-soft); }
+.lt-ficha-nome { font-weight: 800; font-size: 18px; }
+.lt-vida { display: flex; flex-wrap: wrap; gap: 3px; }
+.lt-vida-pf { width: 22px; height: 22px; transition: opacity 0.3s, transform 0.3s; }
+.lt-vida-pf svg { width: 100%; height: 100%; display: block; }
+.lt-vida-pf.perdido { opacity: 0.18; transform: scale(0.7) rotate(90deg); filter: grayscale(1); }
+.lt-energia { display: flex; align-items: center; gap: 4px; }
+.lt-raio { font-size: 18px; }
+.lt-energia-seg { width: 26px; height: 12px; border-radius: 6px; background: rgba(59, 42, 85, 0.12); transition: background 0.2s; }
+.lt-energia-seg.on { background: #ffc400; }
+.lt-ficha.cheio .lt-energia-seg { animation: pulse 0.8s infinite; }
+
+.lt-stage { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.lt-arena {
+  position: relative; flex: 1; min-height: 240px; overflow: hidden;
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  background:
+    linear-gradient(transparent 78%, #8d99ae 78%, #6c7a91 100%),
+    repeating-linear-gradient(90deg, transparent 0 58px, rgba(255, 255, 255, 0.07) 58px 62px),
+    linear-gradient(#cfd8e3, #a9b7c9);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.lt-arena.treme { animation: lt-treme 0.35s; }
+@keyframes lt-treme { 25% { transform: translate(-8px, 3px); } 50% { transform: translate(7px, -3px); } 75% { transform: translate(-4px, 2px); } }
+.lt-lado { position: absolute; bottom: 5%; width: 40%; height: 80%; }
+.lt-lado.l0 { left: 4%; }
+.lt-lado.l1 { right: 4%; }
+.lt-vira, .lt-anda, .lt-boneco { width: 100%; height: 100%; }
+.lt-lado.l1 .lt-vira { transform: scaleX(-1); }
+.lt-anda.bate { animation: lt-bate 0.26s ease-out; }
+.lt-anda.bate-forte { animation: lt-bate-forte 0.42s ease-out; }
+@keyframes lt-bate { 40% { transform: translateX(26%); } }
+@keyframes lt-bate-forte { 20% { transform: translateX(-6%); } 55% { transform: translateX(32%) scale(1.08); } }
+.lt-lado.levou { animation: lt-levou 0.28s; }
+.lt-lado.levou-forte { animation: lt-levou 0.28s 2; }
+@keyframes lt-levou { 30% { transform: translateX(-10px) rotate(-3deg); } 60% { transform: translateX(10px) rotate(3deg); } }
+.lt-lado.l1.levou, .lt-lado.l1.levou-forte { animation-direction: reverse; }
+
+.lt-robo g { transform-box: fill-box; transition: transform 0.18s, opacity 0.2s; }
+.lt-braco-frente { transform-origin: 10% 30%; }
+.lt-boneco { transition: transform 0.18s, filter 0.15s; transform-origin: 50% 100%; }
+.lt-boneco.a-prepara { transform: rotate(-5deg) translateX(-3%); }
+.lt-boneco.a-prepara .lt-braco-frente { transform: translateX(-26px) rotate(-28deg); }
+.lt-boneco.a-prepara.g-super { filter: drop-shadow(0 0 10px #ffd600) drop-shadow(0 0 22px #ff9100); }
+.lt-boneco.a-prepara.g-super .lt-braco-frente { transform: translateX(-34px) rotate(-40deg) scale(1.15); }
+.lt-anda.bate .lt-braco-frente, .lt-anda.bate-forte .lt-braco-frente { transform: translateX(24px) scale(1.12); }
+.lt-escudo-svg { opacity: 0; transform-origin: 50% 50%; transform: scale(0.6); }
+.lt-boneco.a-escudo .lt-escudo-svg { opacity: 1; transform: scale(1); }
+.lt-boneco.a-escudo .lt-braco-frente { transform: rotate(-70deg) translateX(-6px); }
+.lt-boneco.a-levou { filter: brightness(1.7) saturate(0.6); }
+.lt-boneco.a-tonto { animation: lt-tonto 0.35s infinite alternate; }
+.lt-boneco.cheio .lt-luz, .lt-boneco.cheio .lt-peito-luz { animation: lt-luz 0.4s infinite alternate; }
+@keyframes lt-tonto { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes lt-luz { to { fill: #fff; } }
+.lt-aviso, .lt-estrelas {
+  position: absolute; top: -6%; left: 50%; transform: translateX(-50%) scale(0);
+  font-size: clamp(36px, 6vw, 60px); line-height: 1; transition: transform 0.12s; pointer-events: none; z-index: 2;
+}
+.lt-lado.avisa .lt-aviso { transform: translateX(-50%) scale(1); animation: lt-aviso 0.2s infinite alternate; }
+.lt-lado.tonto .lt-estrelas { transform: translateX(-50%) scale(1); animation: lt-gira 0.6s linear infinite; }
+@keyframes lt-aviso { to { translate: 0 -6px; } }
+@keyframes lt-gira { to { rotate: 360deg; } }
+
+/* O robô que perde desmonta-se: as peças saltam. */
+.lt-anda.desmonta .lt-cabeca { transform: translate(-30px, -120px) rotate(-70deg); transition-duration: 0.6s; }
+.lt-anda.desmonta .lt-braco-frente { transform: translate(60px, -50px) rotate(110deg); transition-duration: 0.6s; }
+.lt-anda.desmonta .lt-braco-tras { transform: translate(-70px, -20px) rotate(-90deg); transition-duration: 0.6s; }
+.lt-anda.desmonta .lt-corpo { transform: translateY(24px) rotate(12deg); transition-duration: 0.6s; }
+.lt-anda.desmonta .lt-pf { transform: translateY(50px) rotate(180deg); opacity: 0; transition-duration: 0.9s; }
+.lt-anda.desmonta .lt-escudo-svg { display: none; }
+
+.lt-chao { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.lt-parafuso {
+  position: absolute; width: 66px; height: 66px; margin-left: -33px; padding: 12px;
+  background: none; border: 0; pointer-events: auto; border-radius: 50%;
+  transition: transform 0.3s, opacity 0.3s;
+}
+.lt-parafuso svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25)); }
+.lt-parafuso.d0 { background: radial-gradient(circle, rgba(255, 93, 115, 0.28) 40%, transparent 70%); }
+.lt-parafuso.d1 { background: radial-gradient(circle, rgba(63, 169, 245, 0.28) 40%, transparent 70%); }
+.lt-parafuso.do-ipad { pointer-events: none; }
+.lt-parafuso.pisca { animation: lt-pisca 0.3s infinite alternate; }
+.lt-parafuso.apanhado { transform: translateY(-80px) scale(1.6) !important; opacity: 0; }
+@keyframes lt-pisca { to { opacity: 0.3; } }
+
+.lt-letreiro {
+  position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(0);
+  font-size: clamp(48px, 9vw, 110px); font-weight: 900; color: #ffd600;
+  -webkit-text-stroke: 3px #3b2a55; text-shadow: 0 6px 0 #3b2a55;
+  pointer-events: none; z-index: 4; white-space: nowrap;
+}
+.lt-letreiro.on { animation: lt-letreiro 0.7s ease-out forwards; }
+.lt-letreiro.on.ko, .lt-letreiro.on.conta { animation: lt-letreiro-fica 0.4s ease-out forwards; }
+.lt-letreiro.toin { color: #4fc3f7; }
+.lt-letreiro.ko { color: #ff5252; }
+@keyframes lt-letreiro { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; } 30% { transform: translate(-50%, -50%) scale(1.15); } 70% { opacity: 1; } 100% { transform: translate(-50%, -60%) scale(1); opacity: 0; } }
+@keyframes lt-letreiro-fica { 0% { transform: translate(-50%, -50%) scale(0.3); } 60% { transform: translate(-50%, -50%) scale(1.2); } 100% { transform: translate(-50%, -50%) scale(1); } }
+
+.lt-painel { display: flex; gap: 14px; justify-content: center; align-items: center; padding: 6px; border-radius: var(--radius); }
+.lt-stage.dois .lt-painel.p1 { background: var(--p1-soft); }
+.lt-stage.dois .lt-painel.p2 { background: var(--p2-soft); }
+.lt-btn {
+  --btn: 124px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: var(--btn); height: calc(var(--btn) * 0.86);
+  border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow);
+  border: 5px solid transparent; touch-action: manipulation;
+  transition: transform 0.08s, opacity 0.15s;
+}
+.lt-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(59, 42, 85, 0.15); }
+.lt-btn-emoji { font-size: calc(var(--btn) * 0.42); line-height: 1.1; pointer-events: none; }
+.lt-btn-nome { font-size: 18px; font-weight: 800; pointer-events: none; }
+.lt-btn.lt-soco { background: #ffe0e0; border-color: #e53935; }
+.lt-btn.lt-escudo { background: #dcf0ff; border-color: #1e88e5; }
+.lt-btn.lt-super { background: #fff6c7; border-color: #ffb300; }
+.lt-btn.espera { opacity: 0.45; }
+.lt-btn.lt-super.pronto { animation: lt-pronto 0.6s infinite alternate; }
+@keyframes lt-pronto { from { box-shadow: 0 0 0 0 #ffd600, var(--shadow); } to { box-shadow: 0 0 0 10px #ffd600, var(--shadow); } }
+.lt-msg { margin: 0; min-height: 1.3em; }
+
+@media (orientation: landscape) {
+  .lt-stage.dois { flex-direction: row; }
+  .lt-stage.dois .lt-painel { flex-direction: column; gap: 10px; }
+  .lt-stage.dois .lt-painel.p1 { order: 1; }
+  .lt-stage.dois .lt-arena { order: 2; }
+  .lt-stage.dois .lt-painel.p2 { order: 3; }
+  .lt-stage.dois .lt-btn { --btn: 116px; }
+}
+@media (orientation: landscape) and (max-height: 700px) {
+  .lt-btn { --btn: 104px; }
+  .lt-stage.dois .lt-btn { --btn: 92px; }
+  .lt-vida-pf { width: 18px; height: 18px; }
+}
+@media (orientation: portrait) {
+  .lt-stage.dois .lt-painel.p2 { transform: rotate(180deg); }
+  .lt-stage.ipad .lt-btn { --btn: 170px; }
+  .lt-stage.dois .lt-btn { --btn: 140px; }
+  .lt-arena { min-height: 320px; }
+}
+@media (max-width: 560px) {
+  .lt-btn, .lt-stage .lt-btn { --btn: 96px; }
+  .lt-advs { grid-template-columns: repeat(2, 1fr); }
+  .lt-vida-pf { width: 16px; height: 16px; }
+}
