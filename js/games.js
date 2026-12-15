@@ -250,6 +250,15 @@ export const GAMES = [
     tag: 'Cozinha',
     load: () => import('../games/sandes/sandes.js'),
   },
+  {
+    id: 'lutas',
+    title: 'Robôs Lutadores',
+    emoji: '🤖🥊',
+    description: 'Robôs cheios de parafusos e muito fortes lutam até um se desmontar!',
+    color: '#455a64',
+    tag: 'Ação',
+    load: () => import('../games/lutas/lutas.js'),
+  },
 ];
 
 export function findGame(id) {
