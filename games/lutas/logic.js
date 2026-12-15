@@ -12,7 +12,7 @@ export const ENERGIA_MAX = 5;
 export const VIDA_JOGADOR = 12;
 
 export const GOLPES = {
-  soco: { preparar: 380, dano: 1, contraEscudo: 0, descanso: 260, parafusos: 2 },
+  soco: { preparar: 300, dano: 1, contraEscudo: 0, descanso: 200, parafusos: 2 },
   super: { preparar: 650, dano: 3, contraEscudo: 1, descanso: 500, parafusos: 6 },
 };
 export const ESCUDO_MS = 800;
@@ -42,17 +42,19 @@ export const CABECAS = [
 
 export const ROBO_INICIAL = { cor: 'vermelho', braco: 'luva', cabeca: 'quadrada' };
 
-// Robôs adversários, do mais fraquinho ao mais forte.
-//   vida: parafusos; reacao: ms que o iPad demora a ver um soco a vir;
-//   escudo: probabilidade de pôr o escudo quando o vê a tempo;
-//   ritmo: ms entre socos; apanha: ms até apanhar os seus parafusos do chão (null = nunca).
+// Robôs adversários, do mais fraquinho ao mais forte. Os primeiros ensinam um botão de cada vez.
+//   vida: parafusos; botoes: os botões que aparecem; ensina: botão que a voz ensina com o jogo parado;
+//   reacao: ms que o iPad demora a ver um soco a vir; escudo: probabilidade de o pôr quando o vê a tempo;
+//   ritmo: ms entre socos do iPad (null = não bate); lento: quanto mais devagar o iPad prepara o soco;
+//   apanha: ms até o iPad apanhar os seus parafusos do chão (null = nunca).
+const TODOS = ['escudo', 'soco', 'super'];
 export const ADVERSARIOS = [
-  { nome: 'Ferrugento', robo: { cor: 'laranja', braco: 'garra', cabeca: 'redonda' }, vida: 8, reacao: 900, escudo: 0.1, ritmo: 2300, apanha: null },
-  { nome: 'Porquinha', robo: { cor: 'roxo', braco: 'luva', cabeca: 'antenas' }, vida: 10, reacao: 560, escudo: 0.25, ritmo: 1950, apanha: null },
-  { nome: 'Martelão', robo: { cor: 'verde', braco: 'martelo', cabeca: 'quadrada' }, vida: 12, reacao: 440, escudo: 0.35, ritmo: 1650, apanha: 3200 },
-  { nome: 'Faísca', robo: { cor: 'amarelo', braco: 'broca', cabeca: 'antenas' }, vida: 12, reacao: 340, escudo: 0.45, ritmo: 1350, apanha: 2600 },
-  { nome: 'Titânio', robo: { cor: 'azul', braco: 'martelo', cabeca: 'redonda' }, vida: 14, reacao: 300, escudo: 0.55, ritmo: 1150, apanha: 2100 },
-  { nome: 'Rei dos Parafusos', robo: { cor: 'vermelho', braco: 'broca', cabeca: 'quadrada' }, vida: 16, reacao: 260, escudo: 0.62, ritmo: 980, apanha: 1600 },
+  { nome: 'Ferrugento', robo: { cor: 'laranja', braco: 'garra', cabeca: 'redonda' }, vida: 5, botoes: ['soco'], ensina: 'soco', reacao: Infinity, escudo: 0, ritmo: null, lento: 1, apanha: null },
+  { nome: 'Porquinha', robo: { cor: 'roxo', braco: 'luva', cabeca: 'antenas' }, vida: 6, botoes: ['escudo', 'soco'], ensina: 'escudo', reacao: Infinity, escudo: 0, ritmo: 3200, lento: 2.6, apanha: null },
+  { nome: 'Martelão', robo: { cor: 'verde', braco: 'martelo', cabeca: 'quadrada' }, vida: 8, botoes: TODOS, ensina: 'super', reacao: Infinity, escudo: 0, ritmo: 2800, lento: 2.2, apanha: null },
+  { nome: 'Faísca', robo: { cor: 'amarelo', braco: 'broca', cabeca: 'antenas' }, vida: 10, botoes: TODOS, ensina: null, reacao: 270, escudo: 0.3, ritmo: 2200, lento: 1.7, apanha: null },
+  { nome: 'Titânio', robo: { cor: 'azul', braco: 'martelo', cabeca: 'redonda' }, vida: 12, botoes: TODOS, ensina: null, reacao: 230, escudo: 0.45, ritmo: 1700, lento: 1.4, apanha: 2600 },
+  { nome: 'Rei dos Parafusos', robo: { cor: 'vermelho', braco: 'broca', cabeca: 'quadrada' }, vida: 14, botoes: TODOS, ensina: null, reacao: 200, escudo: 0.55, ritmo: 1300, lento: 1.2, apanha: 2000 },
 ];
 
 export function corDe(id) {
@@ -69,18 +71,21 @@ export function roboValido(r) {
   };
 }
 
-function novoRobo(vida) {
+function novoRobo(vida, lento = 1) {
   return {
-    vida, vidaMax: vida, energia: 0,
+    vida, vidaMax: vida, energia: 0, lento,
     acao: 'parado', // parado | prepara | escudo | tonto | levou | ko
     golpe: null, ate: 0, inicio: 0,
     descansoAte: 0, escudoPronto: 0,
   };
 }
 
-/** Começa uma luta. `vidas` = [vida do robô 0, vida do robô 1]. */
-export function novaLuta(vidas = [VIDA_JOGADOR, VIDA_JOGADOR]) {
-  return { robos: vidas.map(novoRobo), acabou: false, vencedor: -1 };
+/**
+ * Começa uma luta. `vidas` = [vida do robô 0, vida do robô 1];
+ * `lentos` = quantas vezes mais devagar cada robô prepara os golpes (1 = normal).
+ */
+export function novaLuta(vidas = [VIDA_JOGADOR, VIDA_JOGADOR], lentos = [1, 1]) {
+  return { robos: vidas.map((v, i) => novoRobo(v, lentos[i])), acabou: false, vencedor: -1 };
 }
 
 export function podeBater(luta, i, golpe, agora) {
@@ -97,7 +102,7 @@ export function bater(luta, i, golpe, agora) {
   r.acao = 'prepara';
   r.golpe = golpe;
   r.inicio = agora;
-  r.ate = agora + GOLPES[golpe].preparar;
+  r.ate = agora + GOLPES[golpe].preparar * r.lento;
   if (golpe === 'super') r.energia = 0;
   return true;
 }
@@ -184,6 +189,7 @@ export function decidirIpad(luta, i, agora, adv, mem, rng = Math.random) {
     mem.visto = outro.inicio;
     if (rng() < adv.escudo && podeDefender(luta, i, agora)) return 'escudo';
   }
+  if (adv.ritmo == null) return null; // o robô de treino não bate
   if (mem.proximoSoco == null) mem.proximoSoco = agora + adv.ritmo;
   if (agora >= mem.proximoSoco && eu.acao === 'parado' && agora >= eu.descansoAte) {
     mem.proximoSoco = agora + adv.ritmo * (0.6 + rng() * 0.8);

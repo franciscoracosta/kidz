@@ -3107,7 +3107,7 @@ main {
 .lt-btn.lt-soco { background: #ffe0e0; border-color: #e53935; }
 .lt-btn.lt-escudo { background: #dcf0ff; border-color: #1e88e5; }
 .lt-btn.lt-super { background: #fff6c7; border-color: #ffb300; }
-.lt-btn.espera { opacity: 0.45; }
+.lt-btn.lt-super.espera { opacity: 0.45; }
 .lt-btn.lt-super.pronto { animation: lt-pronto 0.6s infinite alternate; }
 @keyframes lt-pronto { from { box-shadow: 0 0 0 0 #ffd600, var(--shadow); } to { box-shadow: 0 0 0 10px #ffd600, var(--shadow); } }
 .lt-msg { margin: 0; min-height: 1.3em; }
@@ -3136,3 +3136,20 @@ main {
   .lt-advs { grid-template-columns: repeat(2, 1fr); }
   .lt-vida-pf { width: 16px; height: 16px; }
 }
+/* Ensinar um botão de cada vez */
+.lt-btn { position: relative; }
+.lt-btn.ensina { animation: lt-ensina 0.6s infinite alternate; z-index: 2; }
+@keyframes lt-ensina { from { box-shadow: 0 0 0 0 #4cd97b, var(--shadow); } to { box-shadow: 0 0 0 14px #4cd97b, var(--shadow); transform: scale(1.06); } }
+.lt-mao {
+  position: absolute; left: 78%; bottom: -30px; font-size: 64px; line-height: 1;
+  pointer-events: none; animation: lt-mao 0.6s ease-in-out infinite alternate;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.25));
+}
+@keyframes lt-mao { from { transform: translate(-30%, 0); } to { transform: translate(-30%, -18px); } }
+.lt-arena.parada::after {
+  content: ''; position: absolute; inset: 0; background: rgba(40, 30, 70, 0.25); z-index: 3; pointer-events: none;
+}
+.lt-arena.parada .lt-lado.avisa { z-index: 4; }
+.lt-painel.n1 .lt-btn { --btn: 190px; }
+.lt-painel.n2 .lt-btn { --btn: 160px; }
+.lt-adv-ensina { font-size: 16px; padding: 2px 10px; border-radius: 999px; background: #d7f7e2; }
