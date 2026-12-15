@@ -241,6 +241,15 @@ export const GAMES = [
     tag: 'Ação',
     load: () => import('../games/apanhada/apanhada.js'),
   },
+  {
+    id: 'sandes',
+    title: 'Sandes',
+    emoji: '🍞🧀🍞',
+    description: 'Os animais têm fome! Faz a sandes que eles pedem, com um pão em baixo e outro por cima.',
+    color: '#c68642',
+    tag: 'Cozinha',
+    load: () => import('../games/sandes/sandes.js'),
+  },
 ];
 
 export function findGame(id) {
