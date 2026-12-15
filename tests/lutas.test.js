@@ -96,12 +96,29 @@ test('o iPad põe o escudo quando vê o soco a tempo, e bate ao seu ritmo', () =
   assert.equal(decidirIpad(l2, 1, 1000, adv, mem2, () => 0.5), 'soco');
 });
 
-test('o primeiro adversário é lento demais para defender um soco', () => {
-  assert.ok(ADVERSARIOS[0].reacao > GOLPES.soco.preparar);
+test('os primeiros robôs ensinam um botão de cada vez e não se defendem', () => {
+  assert.deepEqual(ADVERSARIOS[0].botoes, ['soco']);
+  assert.equal(ADVERSARIOS[0].ritmo, null, 'o robô de treino não bate');
+  assert.ok(ADVERSARIOS[1].botoes.includes('escudo') && !ADVERSARIOS[1].botoes.includes('super'));
+  assert.ok(ADVERSARIOS[2].botoes.includes('super'));
+  for (let i = 0; i < 3; i++) assert.ok(ADVERSARIOS[i].reacao > 10000);
   for (let i = 1; i < ADVERSARIOS.length; i++) {
     assert.ok(ADVERSARIOS[i].vida >= ADVERSARIOS[i - 1].vida);
-    assert.ok(ADVERSARIOS[i].ritmo < ADVERSARIOS[i - 1].ritmo);
+    if (i > 1) assert.ok(ADVERSARIOS[i].ritmo < ADVERSARIOS[i - 1].ritmo);
   }
+});
+
+test('o robô de treino nunca bate', () => {
+  const l = novaLuta([12, 5]);
+  const mem = {};
+  for (let t = 0; t < 20000; t += 100) assert.equal(decidirIpad(l, 1, t, ADVERSARIOS[0], mem, () => 0.5), null);
+});
+
+test('um robô lento demora mais a preparar o soco', () => {
+  const l = novaLuta([12, 12], [1, 2.5]);
+  bater(l, 1, 'soco', 0);
+  assert.deepEqual(passo(l, GOLPES.soco.preparar), []);
+  assert.equal(passo(l, GOLPES.soco.preparar * 2.5)[0].tipo, 'golpe');
 });
 
 test('robô guardado estragado volta ao inicial e o nível fica dentro dos limites', () => {
@@ -109,4 +126,10 @@ test('robô guardado estragado volta ao inicial e o nível fica dentro dos limit
   assert.deepEqual(roboValido({ cor: 'azul', braco: 'xpto' }), { ...ROBO_INICIAL, cor: 'azul' });
   assert.equal(nivelDesbloqueado('abc'), 0);
   assert.equal(nivelDesbloqueado(99), ADVERSARIOS.length - 1);
+});
+
+test('os robôs que defendem conseguem ver o soco a tempo', () => {
+  for (const a of ADVERSARIOS) {
+    if (a.escudo > 0) assert.ok(a.reacao < GOLPES.soco.preparar, `${a.nome} nunca chegava a tempo`);
+  }
 });

@@ -1,6 +1,6 @@
 import {
   ADVERSARIOS, CORES, BRACOS, CABECAS, ROBO_INICIAL, ENERGIA_MAX, VIDA_JOGADOR,
-  novaLuta, bater, defender, passo, apanharParafuso, decidirIpad, podeBater, podeDefender,
+  novaLuta, bater, defender, passo, apanharParafuso, decidirIpad,
   roboValido, nivelDesbloqueado,
 } from './logic.js';
 import { roboSVG, parafusoSolto, ferramentaSVG, parafuso } from './desenhos.js';
@@ -73,7 +73,7 @@ export function mount(root, { sound, celebrate, el }) {
           html('lt-capa-robo virado', roboSVG(ADVERSARIOS[2].robo))),
         el('p', { class: 'setup-hint' }, 'Robôs cheios de parafusos e muito fortes! Tira os parafusos todos ao outro robô.'),
         el('div', { class: 'choice-row' },
-          el('button', { class: 'big-btn', onclick: pick(escolherAdversario) },
+          el('button', { class: 'big-btn', onclick: pick(() => (nivelDesbloqueado(ler(CHAVE_NIVEL, 0)) === 0 ? lutar({ nivel: 0 }) : escolherAdversario())) },
             el('span', { class: 'big-emoji' }, '🤖'), 'Contra o iPad'),
           el('button', { class: 'big-btn', onclick: pick(() => lutar({ dois: true })) },
             el('span', { class: 'big-emoji' }, '👫'), '2 jogadores'),
@@ -82,7 +82,7 @@ export function mount(root, { sound, celebrate, el }) {
         ),
       ),
     );
-    sound.speak('Robôs lutadores! Toca no soco para bater e no escudo para te defenderes. Na oficina podes montar o teu robô.');
+    sound.speak('Robôs lutadores! Toca em contra o iPad para começar.');
   }
 
   // ---------- Oficina: montar o robô ----------
@@ -153,7 +153,9 @@ export function mount(root, { sound, celebrate, el }) {
       },
       html('lt-adv-robo', roboSVG(adv.robo, { classe: 'virado' })),
       el('span', { class: 'lt-adv-nome' }, adv.nome),
-      el('span', { class: 'lt-adv-forca' }, '💪'.repeat(i + 1)),
+      adv.ensina
+        ? el('span', { class: 'lt-adv-ensina' }, `Aprende ${({ soco: '👊', escudo: '🛡️', super: '⚡' })[adv.ensina]}`)
+        : el('span', { class: 'lt-adv-forca' }, '💪'.repeat(i - 2)),
       fechado ? el('span', { class: 'lt-cadeado' }, '🔒') : null);
       return c;
     });
@@ -178,7 +180,16 @@ export function mount(root, { sound, celebrate, el }) {
     const r1 = meuRobo();
     const robos = [r1, dois ? (r1.cor === 'azul' ? { ...ROBO_P2, cor: 'verde' } : ROBO_P2) : adv.robo];
     const nomes = dois ? ['Jogador 1', 'Jogador 2'] : ['Tu', adv.nome];
-    const luta = novaLuta([VIDA_JOGADOR, dois ? VIDA_JOGADOR : adv.vida]);
+    const luta = novaLuta([VIDA_JOGADOR, dois ? VIDA_JOGADOR : adv.vida], [1, dois ? 1 : adv.lento]);
+    const botoes = dois ? ['escudo', 'soco', 'super'] : adv.botoes;
+    const ensina = dois ? null : adv.ensina;
+    // Relógio da luta: pára enquanto a voz ensina um botão.
+    let pausadoTotal = 0;
+    let pausaDesde = null;
+    let aprender = null; // { acao } enquanto o jogo está parado à espera do botão certo
+    const relogio = () => performance.now() - pausadoTotal - (pausaDesde == null ? 0 : performance.now() - pausaDesde);
+    const pendente = [null, null]; // toque guardado quando o robô ainda está ocupado
+    let ensinados = 0;
     const humano = dois ? [true, true] : [true, false];
     const mem = {};
     let comecou = false;
@@ -215,7 +226,7 @@ export function mount(root, { sound, celebrate, el }) {
         onclick: (e) => { if (e.detail === 0) agir(i, acao); }, // teclado / leitor de ecrã
       }, el('span', { class: 'lt-btn-emoji' }, emoji), el('span', { class: 'lt-btn-nome' }, nome));
       const b = { escudo: mk('escudo', '🛡️', 'Escudo'), soco: mk('soco', '👊', 'Soco'), super: mk('super', '⚡', 'Super') };
-      const p = el('div', { class: `lt-painel p${i + 1}` }, b.escudo, b.soco, b.super);
+      const p = el('div', { class: `lt-painel p${i + 1} n${botoes.length}` }, botoes.map((k) => b[k]));
       return { p, b };
     }
     const paineis = dois ? [painel(0), painel(1)] : [painel(0)];
@@ -235,17 +246,87 @@ export function mount(root, { sound, celebrate, el }) {
         el('div', { class: 'actions' }, nextBtn, againBtn, ajudaBtn, sairBtn)));
 
     function explicar() {
-      sound.speak('Quando o outro robô levanta o braço e aparece o ponto de exclamação, põe o escudo! '
-        + 'Cada soco tira parafusos. Apanha os parafusos do chão para encher o raio, e depois dá um super soco!');
+      const partes = {
+        soco: 'Toca no punho vermelho para bater no robô.',
+        escudo: 'Quando aparecer o ponto de exclamação, toca no escudo azul.',
+        super: 'Quando o raio estiver cheio, toca no super soco amarelo.',
+      };
+      sound.speak(botoes.map((k) => partes[k]).join(' '));
     }
 
-    function agir(i, acao) {
-      if (!comecou || luta.acabou || !humano[i]) return;
-      const agora = performance.now();
+    function tentar(i, acao) {
+      const agora = relogio();
       const ok = acao === 'escudo' ? defender(luta, i, agora) : bater(luta, i, acao, agora);
       if (ok) {
         sound.play(acao === 'escudo' ? 'tap' : (i === 0 ? 'p1' : 'p2'));
         if (acao === 'super') sound.speak('Super soco!', { rate: 1.1, pitch: 0.8 });
+      }
+      return ok;
+    }
+
+    function agir(i, acao) {
+      if (!comecou || luta.acabou || !humano[i] || !botoes.includes(acao)) return;
+      if (aprender) {
+        // O jogo está parado: só o botão que a voz pediu o faz andar outra vez.
+        if (acao !== aprender.acao) { apontar(aprender.acao); return; }
+        retomar();
+      }
+      pendente[i] = tentar(i, acao) ? null : { acao, ate: relogio() + 700 };
+      if (ensina === 'soco' && acao === 'soco' && ++ensinados >= 3) apontar(null);
+    }
+
+    // ---------- Ensinar um botão de cada vez ----------
+
+    const mao = el('span', { class: 'lt-mao', 'aria-hidden': 'true' }, '👆');
+    function apontar(acao) {
+      mao.remove();
+      for (const pn of paineis) Object.values(pn.b).forEach((b) => b.classList.remove('ensina'));
+      if (!acao) return;
+      const b = paineis[0].b[acao];
+      b.classList.add('ensina');
+      b.append(mao);
+    }
+    const DICA = {
+      soco: 'Toca no 👊 para bater no robô!',
+      escudo: 'Quando vires o ❗, toca no 🛡️!',
+      super: 'Raio ⚡ cheio? Toca no super!',
+      todos: '👊 bater · 🛡️ quando vires o ❗ · ⚡ quando o raio está cheio',
+    };
+    const dica = () => DICA[ensina || 'todos'];
+    const FALAS = {
+      escudo: 'Cuidado! O robô vai bater! Toca no escudo azul!',
+      super: 'O raio está cheio! Toca no super soco amarelo!',
+    };
+    function parar(acao) {
+      pausaDesde = performance.now();
+      aprender = { acao };
+      arena.classList.add('parada');
+      apontar(acao);
+      message.textContent = acao === 'escudo' ? 'Toca no 🛡️ escudo!' : 'Toca no ⚡ super!';
+      sound.speak(FALAS[acao]);
+    }
+    function retomar() {
+      pausadoTotal += performance.now() - pausaDesde;
+      pausaDesde = null;
+      aprender = null;
+      arena.classList.remove('parada');
+      apontar(null);
+      message.textContent = dica();
+    }
+    let vezesEscudo = 0;
+    let socoVisto = null;
+    let superEnsinado = false;
+    function talvezEnsinar() {
+      if (!ensina || aprender || luta.acabou) return;
+      const ipad = luta.robos[1];
+      if (ensina === 'escudo' && ipad.acao === 'prepara' && vezesEscudo < 2 && ipad.inicio !== socoVisto) {
+        socoVisto = ipad.inicio;
+        if (luta.robos[0].acao !== 'parado') return; // só se der para pôr o escudo já
+        vezesEscudo++;
+        parar('escudo');
+      } else if (ensina === 'super' && !superEnsinado && luta.robos[0].energia >= ENERGIA_MAX && luta.robos[0].acao === 'parado') {
+        superEnsinado = true;
+        parar('super');
       }
     }
 
@@ -295,11 +376,11 @@ export function mount(root, { sound, celebrate, el }) {
           { transform: 'translate(0, 0) rotate(720deg)' },
         ], { duration: 650 + Math.random() * 250, easing: 'ease-in' });
         // O iPad apanha os seus; os que ninguém apanha desaparecem.
-        const vida = humano[dono] ? 7000 : (adv.apanha ?? 4500);
-        later(() => { if (soltos.has(b)) b.classList.add('pisca'); }, Math.max(0, vida - 1500));
+        // Os do jogador, se ninguém lhes tocar, vão sozinhos para o raio.
+        const vida = humano[dono] ? 3000 : (adv.apanha ?? 4500);
         later(() => {
           if (!soltos.has(b)) return;
-          if (!humano[dono] && adv.apanha != null) { apanhar(); return; }
+          if (humano[dono] || adv.apanha != null) { apanhar(); return; }
           soltos.delete(b);
           b.remove();
         }, vida);
@@ -308,7 +389,7 @@ export function mount(root, { sound, celebrate, el }) {
 
     // ---------- Desenhar ----------
 
-    function desenhar(agora) {
+    function desenhar() {
       for (const i of [0, 1]) {
         const r = luta.robos[i];
         const L = lados[i];
@@ -329,8 +410,6 @@ export function mount(root, { sound, celebrate, el }) {
       }
       for (const [i, pn] of paineis.entries()) {
         const parado = comecou && !luta.acabou;
-        pn.b.soco.classList.toggle('espera', !(parado && podeBater(luta, i, 'soco', agora)));
-        pn.b.escudo.classList.toggle('espera', !(parado && podeDefender(luta, i, agora)));
         const superOk = luta.robos[i].energia >= ENERGIA_MAX && parado;
         pn.b.super.classList.toggle('espera', !superOk);
         pn.b.super.classList.toggle('pronto', superOk);
@@ -402,16 +481,21 @@ export function mount(root, { sound, celebrate, el }) {
 
     function tick() {
       if (!alive) return;
-      const agora = performance.now();
-      if (comecou && !luta.acabou) {
+      const agora = relogio();
+      if (comecou && !luta.acabou && !aprender) {
+        for (const i of [0, 1]) {
+          const pd = pendente[i];
+          if (pd && (agora > pd.ate || tentar(i, pd.acao))) pendente[i] = null;
+        }
         if (!dois) {
           const d = decidirIpad(luta, 1, agora, adv, mem);
           if (d === 'escudo') defender(luta, 1, agora);
           else if (d) { if (bater(luta, 1, d, agora)) sound.play('p2'); }
         }
         for (const ev of passo(luta, agora)) tratar(ev);
+        talvezEnsinar();
       }
-      desenhar(agora);
+      desenhar();
       raf = requestAnimationFrame(tick);
     }
 
@@ -419,12 +503,14 @@ export function mount(root, { sound, celebrate, el }) {
     message.textContent = dois ? 'Jogador 1 em baixo, Jogador 2 em cima!' : `Vais lutar com o ${adv.nome}!`;
     if (dois && matchMedia('(orientation: landscape)').matches) message.textContent = 'Jogador 1 à esquerda, Jogador 2 à direita!';
     sound.speak(dois ? 'Preparados? Três, dois, um, luta!' : `${adv.nome}! Três, dois, um, luta!`);
+    if (!dois && ensina === 'soco') message.textContent = 'Vamos treinar com o Ferrugento!';
     ['3', '2', '1'].forEach((n, k) => later(() => { mostrar(n, 'conta'); sound.play('tap'); }, 600 + k * 650));
     later(() => {
       mostrar('LUTA!', 'luta');
       metal(true);
       comecou = true;
-      message.textContent = '👊 Soco para bater · 🛡️ Escudo quando vires o ❗';
+      message.textContent = dica();
+      if (ensina === 'soco') { apontar('soco'); sound.speak('Toca no punho vermelho para bater no robô!'); }
       later(() => { if (letreiro.textContent === 'LUTA!') letreiro.className = 'lt-letreiro'; }, 700);
     }, 600 + 3 * 650);
     letreiro.addEventListener('animationend', () => {
