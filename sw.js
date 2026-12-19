@@ -1,6 +1,6 @@
 // Guarda a app no dispositivo para funcionar sem internet.
 // Sempre que mudares ficheiros, sobe a versão para os iPads irem buscar a nova.
-const VERSION = 'kidz-v30';
+const VERSION = 'kidz-v31';
 const FILES = [
   './',
   './index.html',
@@ -72,6 +72,9 @@ const FILES = [
   './games/lutas/lutas.js',
   './games/lutas/logic.js',
   './games/lutas/desenhos.js',
+  './games/tijolos/tijolos.js',
+  './games/tijolos/logic.js',
+  './games/tijolos/desenhos.js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',

@@ -259,6 +259,15 @@ export const GAMES = [
     tag: 'Ação',
     load: () => import('../games/lutas/lutas.js'),
   },
+  {
+    id: 'tijolos',
+    title: 'Constrói com Tijolos',
+    emoji: '🧱🏰',
+    description: 'Constrói uma casa e um castelo com tijolos, telhas, portas e pedras, de baixo para cima.',
+    color: '#b23c17',
+    tag: 'Construir',
+    load: () => import('../games/tijolos/tijolos.js'),
+  },
 ];
 
 export function findGame(id) {
