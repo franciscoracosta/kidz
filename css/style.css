@@ -3437,3 +3437,113 @@ main {
 @media (max-height: 600px) {
   .cr-pedal { height: 80px; }
 }
+
+/* ---------- Corre até à Meta ---------- */
+.play.mt { max-width: 1240px; gap: 8px; }
+.mt-msg { font-size: clamp(18px, 3vw, 26px); }
+.mt-wrap {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 0 0 6px #2e7d32, var(--shadow);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mt-pista { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
+.mt-comandos {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mt-lado { flex: 0 0 auto; display: flex; gap: 10px; min-width: 150px; }
+.mt-lado:last-child { justify-content: flex-end; }
+.mt-acoes { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.mt-btn {
+  position: relative;
+  width: 150px;
+  height: 110px;
+  border: none;
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: inherit;
+  font-weight: 900;
+  font-size: 24px;
+  color: #fff;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3);
+  transition: transform 0.05s, box-shadow 0.05s;
+}
+.mt-btn[hidden] { display: none; }
+.mt-salta { background: #1c7ed6; }
+.mt-btn-icone { font-size: 38px; line-height: 1; }
+.mt-btn.carregado { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); filter: brightness(1.15); }
+.mt-btn.mt-mao::after {
+  content: '👆';
+  position: absolute;
+  top: -34px;
+  right: -6px;
+  font-size: 46px;
+  animation: mt-toca 0.6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes mt-toca { from { transform: translateY(8px); } to { transform: translateY(-10px); } }
+.mt-intro { display: flex; align-items: flex-end; justify-content: center; gap: 14px; margin: 4px 0 8px; }
+.mt-intro-pista {
+  width: 180px; height: 16px; margin-bottom: 8px; border-radius: 8px;
+  background: repeating-linear-gradient(90deg, #e8590c 0 22px, #d9480f 22px 44px);
+}
+.mt-intro-coisa { font-size: 52px; animation: mt-flutua 1.2s ease-in-out infinite alternate; }
+.mt-intro-menino { animation: mt-corre 1.6s ease-in-out infinite alternate; }
+@keyframes mt-flutua { to { transform: translateY(-10px); } }
+@keyframes mt-corre { to { transform: translateX(40px); } }
+.mt-vs { font-size: 30px; font-weight: 900; margin-bottom: 30px; }
+.mt-quem { gap: 6px; }
+.mt-metros { font-size: 16px; font-weight: 700; opacity: 0.75; }
+.mt-dois.n1 { background: #fff6c7; }
+.mt-dois.n2 { background: #ffe9a8; }
+.mt-dois.n3 { background: #d0ebff; }
+.mt-grupos { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.mt-grupo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.mt-grupo-titulo { margin: 0; width: 230px; font-size: 22px; text-align: right; }
+.mt-grelha { display: flex; gap: 12px; }
+.mt-nivel {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border: none;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  cursor: pointer;
+}
+.mt-nivel-coisa { font-size: 46px; line-height: 1.05; }
+.mt-nivel-num { font-size: 18px; font-weight: 900; opacity: 0.7; }
+.mt-nivel-estrela { position: absolute; top: -8px; right: -8px; font-size: 26px; }
+.mt-nivel.feito { background: #ebfbee; }
+.mt-nivel.proximo { box-shadow: 0 0 0 5px #ffd43b, var(--shadow); }
+@media (max-width: 860px) {
+  .mt-grupo { flex-direction: column; gap: 6px; }
+  .mt-grupo-titulo { width: auto; text-align: center; }
+  .mt-btn { width: 128px; height: 100px; font-size: 20px; }
+  .mt-lado { min-width: 128px; }
+}
+@media (max-height: 640px) {
+  .mt-btn { height: 84px; }
+  .mt-btn-icone { font-size: 30px; }
+}
