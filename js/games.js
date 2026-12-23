@@ -268,6 +268,15 @@ export const GAMES = [
     tag: 'Construir',
     load: () => import('../games/tijolos/tijolos.js'),
   },
+  {
+    id: 'escondidas',
+    title: 'As Escondidas',
+    emoji: '🙈🛋️',
+    description: 'Um esconde o Tó atrás do sofá, na banheira ou no jardim. O outro conta até 10 e vai procurar!',
+    color: '#00897b',
+    tag: 'A dois',
+    load: () => import('../games/escondidas/escondidas.js'),
+  },
 ];
 
 export function findGame(id) {
