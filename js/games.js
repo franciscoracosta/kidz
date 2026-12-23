@@ -277,6 +277,15 @@ export const GAMES = [
     tag: 'A dois',
     load: () => import('../games/escondidas/escondidas.js'),
   },
+  {
+    id: 'corridas',
+    title: 'Corridas',
+    emoji: '🏎️🏁',
+    description: 'O carro encarnado e o carro preto dão voltas ao lago. Carrega para acelerar e larga nas curvas!',
+    color: '#c62828',
+    tag: 'Ação',
+    load: () => import('../games/corridas/corridas.js'),
+  },
 ];
 
 export function findGame(id) {
