@@ -286,6 +286,15 @@ export const GAMES = [
     tag: 'Ação',
     load: () => import('../games/corridas/corridas.js'),
   },
+  {
+    id: 'meta',
+    title: 'Corre até à Meta',
+    emoji: '🏃🏁',
+    description: 'Uma pista muito grande e uma coisa lá ao fundo. Toca no botão muitas vezes e corre até lá!',
+    color: '#2e7d32',
+    tag: 'Ação',
+    load: () => import('../games/meta/meta.js'),
+  },
 ];
 
 export function findGame(id) {
