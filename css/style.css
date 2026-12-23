@@ -3270,3 +3270,69 @@ main {
     max-height: 34%;
   }
 }
+
+/* ---------- As Escondidas ---------- */
+.play.ec { max-width: 1200px; gap: 10px; }
+.ec-wrap { min-height: 240px; }
+.ec-cena {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 0 0 6px #00897b, var(--shadow);
+  background: #fff;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: box-shadow 0.3s;
+}
+.ec-cena.ec-ganhou { box-shadow: 0 0 0 6px var(--win), var(--shadow); }
+.ec-camada { position: absolute; inset: 0; }
+.ec-fundo, .ec-movel, .ec-menino { position: absolute; }
+.ec-fundo svg, .ec-movel svg, .ec-menino svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ec-movel { cursor: pointer; transform-origin: 50% 100%; transition: opacity 0.3s, filter 0.3s; }
+.ec-movel.ec-escolhido { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px #ffd43b); }
+.ec-movel.ec-visto { filter: saturate(0.55); }
+.ec-movel.ec-apagado { opacity: 0.35; filter: grayscale(0.8); }
+.ec-movel.ec-brilha { animation: ec-abana 0.5s ease-in-out infinite; filter: drop-shadow(0 0 10px #ffd43b); }
+.ec-movel.ec-abre { animation: ec-abre 0.85s ease-in-out; }
+.ec-m-cortina.ec-abre { transform-origin: 100% 0; animation-name: ec-cortina; }
+@keyframes ec-abre { 30%, 60% { transform: translateY(-7%) rotate(-4deg); } }
+@keyframes ec-cortina { 30%, 65% { transform: scaleX(0.35); } }
+@keyframes ec-abana { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.ec-menino { pointer-events: auto; transform: rotate(var(--rot, 0deg)); }
+.ec-menino.ec-preview { animation: ec-respira 1.2s ease-in-out infinite; }
+.ec-menino.ec-achado { animation: ec-pula 0.7s ease-out 2; }
+.ec-menino.ec-revela { animation: pop-in 0.4s ease-out; }
+@keyframes ec-respira { 50% { transform: translateY(-4%); } }
+@keyframes ec-pula { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-30%) scale(1.08); } }
+.ec-surpresa {
+  position: absolute;
+  z-index: 950;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  animation: ec-surpresa 1.4s ease-out forwards;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
+}
+@keyframes ec-surpresa {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.4); }
+  25% { opacity: 1; transform: translate(-50%, -100%) scale(1.1); }
+  80% { opacity: 1; transform: translate(-50%, -110%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -130%) scale(0.9); }
+}
+.ec-tapa {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #263238;
+  color: #fff;
+}
+.ec-tapa[hidden] { display: none; }
+.ec-olhos { font-size: clamp(60px, 14cqmin, 140px); }
+.ec-tapa-texto { margin: 0; font-size: clamp(24px, 4vw, 40px); font-weight: 800; }
+.ec-numero { font-size: clamp(70px, 22cqmin, 200px); font-weight: 900; line-height: 1; min-height: 1em; color: #ffd43b; }
+.ec-numero.ec-salta { animation: pop-in 0.35s ease-out; }
