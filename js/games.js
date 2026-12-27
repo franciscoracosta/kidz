@@ -295,6 +295,15 @@ export const GAMES = [
     tag: 'Ação',
     load: () => import('../games/meta/meta.js'),
   },
+  {
+    id: 'livros',
+    title: 'Livros',
+    emoji: '📚📖',
+    description: 'Livros com um desenho de um lado e o texto do outro. Começa nos fáceis e chega às histórias!',
+    color: '#6d4c41',
+    tag: 'Aprender',
+    load: () => import('../games/livros/livros.js'),
+  },
 ];
 
 export function findGame(id) {
