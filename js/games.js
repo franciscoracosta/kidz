@@ -304,6 +304,15 @@ export const GAMES = [
     tag: 'Aprender',
     load: () => import('../games/livros/livros.js'),
   },
+  {
+    id: 'futebol',
+    title: 'Futebol',
+    emoji: '⚽🥅',
+    description: 'O Salvador corre, o Manel passa a bola e o Sassá defende a baliza. Marca golos!',
+    color: '#1b5e20',
+    tag: 'Ação',
+    load: () => import('../games/futebol/futebol.js'),
+  },
 ];
 
 export function findGame(id) {

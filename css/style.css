@@ -3649,3 +3649,98 @@ main {
   .lv-livros { gap: 10px; }
   .lv-capa-titulo { font-size: 17px; }
 }
+
+/* ---------- Futebol ---------- */
+.play.fb { max-width: 1240px; gap: 8px; }
+.fb-msg { font-size: clamp(18px, 2.8vw, 25px); }
+.fb-wrap {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 0 0 6px #1b5e20, var(--shadow);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fb-campo { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
+.fb-comandos { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fb-lado { flex: 0 0 auto; display: flex; min-width: 160px; }
+.fb-lado:last-child { justify-content: flex-end; }
+.fb-acoes { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.fb-btn {
+  position: relative;
+  width: 160px;
+  height: 108px;
+  border: none;
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: inherit;
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1.05;
+  color: #fff;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3);
+  transition: transform 0.05s, box-shadow 0.05s;
+}
+.fb-btn[hidden] { display: none; }
+.fb-chuta { background: #2f9e44; }
+.fb-passa { background: #1c7ed6; font-size: 19px; }
+.fb-btn-icone { font-size: 38px; line-height: 1; }
+.fb-btn.carregado { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); filter: brightness(1.15); }
+.fb-btn.fb-mao::after {
+  content: '👆';
+  position: absolute;
+  top: -36px;
+  right: -6px;
+  font-size: 46px;
+  animation: fb-toca 0.6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes fb-toca { from { transform: translateY(8px); } to { transform: translateY(-10px); } }
+.fb-intro { display: flex; align-items: flex-end; justify-content: center; gap: 14px; margin: 4px 0 8px; flex-wrap: wrap; }
+.fb-quem { display: flex; flex-direction: column; align-items: center; font-weight: 800; }
+.fb-quem-nome { font-size: 18px; }
+.fb-bola-intro { margin-bottom: 30px; animation: fb-salta 0.7s ease-in-out infinite alternate; }
+@keyframes fb-salta { to { transform: translateY(-14px); } }
+.fb-grelha { display: grid; grid-template-columns: repeat(3, 200px); gap: 14px; justify-content: center; }
+.fb-nivel {
+  position: relative;
+  min-height: 130px;
+  border: none;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: inherit;
+  cursor: pointer;
+  padding: 8px;
+}
+.fb-nivel-emoji { font-size: 46px; line-height: 1.05; }
+.fb-nivel-nome { font-size: 18px; font-weight: 900; }
+.fb-nivel-golos { font-size: 14px; letter-spacing: 1px; }
+.fb-nivel-estrela { position: absolute; top: -8px; right: -8px; font-size: 26px; }
+.fb-nivel.feito { background: #ebfbee; }
+.fb-nivel.proximo { box-shadow: 0 0 0 5px #ffd43b, var(--shadow); }
+@media (max-width: 860px) {
+  .fb-grelha { grid-template-columns: repeat(2, 200px); }
+  .fb-btn { width: 136px; height: 100px; font-size: 19px; }
+  .fb-passa { font-size: 16px; }
+  .fb-lado { min-width: 136px; }
+}
+@media (max-height: 640px) {
+  .fb-btn { height: 84px; }
+  .fb-btn-icone { font-size: 30px; }
+}
