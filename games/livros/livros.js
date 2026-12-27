@@ -78,7 +78,9 @@ export function mount(root, { sound, celebrate, el }) {
 
     const imagem = el('div', { class: 'lv-pag lv-pag-img' });
     const texto = el('div', { class: `lv-pag lv-pag-txt lv-tam${l.prateleira}` });
-    const folha = el('div', { class: 'lv-folhas' }, imagem, texto);
+    // O desenho fica escondido enquanto se lê, para não dar a resposta.
+    // Só aparece depois de tocar em "Já li!".
+    const folha = el('div', { class: 'lv-folhas lv-so-texto' }, imagem, texto);
     const antes = el('button', { class: 'lv-seta', 'aria-label': 'Página anterior', onclick: () => virar(-1) }, '◀');
     const seguinte = el('button', { class: 'lv-seta lv-seta-seg', 'aria-label': 'Página seguinte', onclick: () => virar(1) }, '▶');
     const livroEl = el('div', { class: 'lv-livro' }, antes, folha, seguinte);
@@ -86,6 +88,7 @@ export function mount(root, { sound, celebrate, el }) {
 
     const numero = el('span', { class: 'stars-box' });
     const lerBtn = el('button', { class: 'pill-btn lv-ler', onclick: lerPagina }, '🔊 Ouvir');
+    const jaLiBtn = el('button', { class: 'pill-btn lv-ja-li', onclick: verDesenho }, '👀 Já li!');
     const silBtn = el('button', {
       class: 'pill-btn',
       onclick: () => { sound.play('tap'); comSilabas = !comSilabas; mostrar(); },
@@ -96,9 +99,15 @@ export function mount(root, { sound, celebrate, el }) {
       el('div', { class: 'play lv-play' },
         el('div', { class: 'scoreboard' }, el('span', { class: 'stars-box' }, `${p.emoji} ${limpo(l.titulo)}`), numero),
         el('div', { class: 'board-wrap' }, livroEl),
-        el('div', { class: 'actions' }, lerBtn, silBtn, estanteBtn),
+        el('div', { class: 'actions' }, jaLiBtn, lerBtn, silBtn, estanteBtn),
       ),
     );
+
+    function verDesenho() {
+      sound.play('tap');
+      folha.classList.remove('lv-so-texto');
+      jaLiBtn.hidden = true;
+    }
 
     let spans = [];
     function frase(txt) {
@@ -127,6 +136,8 @@ export function mount(root, { sound, celebrate, el }) {
       void folha.offsetWidth;
       folha.classList.add('lv-vira');
       antes.disabled = pag === 0;
+      folha.classList.add('lv-so-texto');
+      jaLiBtn.hidden = false;
       if (pag === 0) {
         numero.textContent = '📕 Capa';
         imagem.replaceChildren(quadro(l.capa));
@@ -183,7 +194,7 @@ export function mount(root, { sound, celebrate, el }) {
     mostrar();
     if (!apresentado) {
       apresentado = true;
-      sound.speak('Tenta ler sozinho. Se precisares, toca numa palavra para a ouvir, ou no botão Ouvir para ouvir a página toda. A seta vira a página.');
+      sound.speak('Tenta ler sozinho. Quando acabares, toca em Já li para veres o desenho. Se precisares, toca numa palavra para a ouvir. A seta vira a página.');
     }
   }
 
